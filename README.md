@@ -256,6 +256,7 @@ Gem②ではなくGem①に戻ってください。
 zoho-creator-gemini-hackathon
 │
 ├─ README.md
+├─ ハッカソン配布パッケージ_Ver3_最終版.zip（配布用一式）
 │
 ├─ 01_参加者手順書
 │   └─ Gemセットアップ手順書.docx ほか
