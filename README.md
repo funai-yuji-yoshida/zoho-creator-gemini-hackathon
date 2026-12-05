@@ -15,6 +15,29 @@ GeminiとZoho Creatorを組み合わせて、
 
 ---
 
+## 📥 資料のダウンロード
+
+必要な資料はこのページからダウンロードできます（GitHubへのログインは不要です）。
+
+### まとめてダウンロード（おすすめ）
+
+- <a href="ハッカソン配布パッケージ_Ver3_最終版.zip" download>ハッカソン配布パッケージ_Ver3_最終版.zip</a>（下の資料をすべて含みます。展開して使ってください）
+
+### 個別にダウンロード
+
+| 用途 | ファイル |
+|---|---|
+| 参加者手順書 | <a href="01_参加者手順書/Gemセットアップ手順書.docx" download>Gemセットアップ手順書.docx</a><br><a href="01_参加者手順書/参加者向け_Gemini_ZohoCreator_ハッカソン手順書_Ver4.docx" download>参加者向け_Gemini_ZohoCreator_ハッカソン手順書_Ver4.docx</a> |
+| Gem①の指示文 | <a href="02_Gemプロンプト/Gem①_ハッカソン版.md" download>Gem①_ハッカソン版.md</a> |
+| Gem②の指示文 | <a href="02_Gemプロンプト/Gem②_ハッカソン版.md" download>Gem②_ハッカソン版.md</a> |
+| Gem①・Gem②のナレッジ | <a href="03_Gem①ナレッジ/T1_押印申請.ds" download>T1_押印申請.ds</a><br><a href="03_Gem①ナレッジ/T2_稟議申請.ds" download>T2_稟議申請.ds</a> |
+| Gem③の指示文（任意） | <a href="05_Gem③_Ziaプロンプト/Gem3_Ziaアプリ作成プロンプトGem.md" download>Gem3_Ziaアプリ作成プロンプトGem.md</a><br><a href="05_Gem③_Ziaプロンプト/Gem3_Ziaプロンプト作成Gem.md" download>Gem3_Ziaプロンプト作成Gem.md</a> |
+
+※ Gem①とGem②のナレッジは同じT1・T2を使います。
+※ `.md` と `.ds` はテキストファイルです。メモ帳などで開いて、全文をコピーして使えます。
+
+---
+
 ## 🚀 最初にやること
 
 初めて参加する方は、次の順番で進めてください。
