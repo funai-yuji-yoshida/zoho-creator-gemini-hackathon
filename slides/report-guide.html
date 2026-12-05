@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ja">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zoho Creator レポート完全ガイド</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: 社内研修で投影・配布する解説スライド
+   IDEA Zoho Creatorの業務アプリ画面そのもの。同じ営業案件データが8つの画面に姿を変える
+   PICTURE 各レポートの画面イメージ（模式図）をスライドの6割で大きく描く
+   COLOUR 白地、インク濃紺、Zohoブルーが主、レッドは「前提条件」、イエローは問いかけ、グリーンは受注
+   TYPE Noto Sans JP 900/700 見出し + 400/500 本文
+   LAYOUT PCでは16:9のスライドを横スクロールで1枚ずつ。左に要点、右に画面。スマホでは縦に積む */
+:root{color-scheme:light dark;--bg:light-dark(#e8ecf1,#0a0f17);--sl:light-dark(#fff,#131a25);--ink:light-dark(#1b2433,#e7ecf3);--mute:light-dark(#5b6574,#9ca6b4);--line:light-dark(#dde3ea,#2a3443);--soft:light-dark(#f1f4f8,#1b2431);--blue:light-dark(#226db4,#4e94dc);--red:light-dark(#d81f22,#ff6466);--green:light-dark(#08914a,#33c175);--yel:#f9b21d;--grey:light-dark(#6b7280,#8b95a3);--navy:light-dark(#14213d,#0d1729)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans JP","Hiragino Sans","Meiryo",sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--bg);padding:10px max(5vw,16px,env(safe-area-inset-right,0px)) 10px max(5vw,16px,env(safe-area-inset-left,0px));padding-top:calc(10px + env(safe-area-inset-top,0px))}
+.top h1{font-size:15px;font-weight:700;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav{display:flex;gap:6px;align-items:center}
+.nav button{min-height:40px;min-width:44px;padding:0 12px;border:1px solid var(--line);background:var(--sl);border-radius:8px;cursor:pointer;font-size:14px}
+.nav button:hover{border-color:var(--blue)}
+.nav button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.cnt{font-variant-numeric:tabular-nums;font-size:14px;color:var(--mute);padding:0 6px;white-space:nowrap}
+.wrap{padding:0 max(5vw,16px,env(safe-area-inset-right,0px)) 24px max(5vw,16px,env(safe-area-inset-left,0px))}
+.deck{container-type:inline-size;width:min(100%,calc((100svh - 150px)*16/9));margin:0 auto;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:14px;box-shadow:0 2px 10px rgb(0 0 0/.08)}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;aspect-ratio:16/9;scroll-snap-align:start;background:var(--sl);font-size:1.25cqw;position:relative;overflow:hidden}
+.in{position:absolute;inset:0;padding:2.2em 3em 2.4em;display:flex;flex-direction:column}
+.kick{font-size:.8em;font-weight:700;color:var(--blue);margin:0}
+.slide h2{font-size:2em;font-weight:900;line-height:1.15;letter-spacing:-.01em;margin:.15em 0 .6em}
+.lead{font-size:1.15em;color:var(--mute);margin:-.2em 0 1em}
+.foot{position:absolute;left:3em;right:3em;bottom:.9em;display:flex;justify-content:space-between;font-size:.65em;color:var(--mute)}
+.dark{background:var(--navy);color:#fff}
+.dark .foot{color:#9fb0cc}
+.ic{width:1em;height:1em;display:block}
+.circ{width:2.6em;height:2.6em;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;flex:none}
+.circ .ic{width:1.3em;height:1.3em}
+.pill{display:inline-block;font-size:.72em;font-weight:700;padding:.15em .7em;border-radius:99px;white-space:nowrap;background:color-mix(in srgb,currentColor 15%,transparent)}
+/* cover */
+.cover{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);align-items:center;gap:2em;height:100%}
+.cover .eb{color:var(--yel);font-weight:700;font-size:.95em}
+.cover h2{font-size:3.3em;line-height:1.1;margin:.3em 0 .4em}
+.cover p{font-size:1.3em;color:#cfdcf0;margin:0}
+.hub svg{width:100%;height:auto;display:block}
+/* flow */
+.flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:1.2em;align-items:center}
+.step{background:var(--soft);border-radius:.8em;padding:1.4em 1em;text-align:center;display:grid;justify-items:center;gap:.25em}
+.step.hl{background:var(--blue);color:#fff}
+.step.hl .circ{background:#fff;color:var(--blue)}
+.step b{font-size:1.5em}
+.step em{font-style:normal;font-weight:700;color:var(--blue)}
+.step.hl em{color:#fff}
+.step small{font-size:.8em;color:var(--mute)}
+.step.hl small{color:#d8e6f6}
+.arr{color:var(--grey);font-size:2em;font-weight:700}
+.call{display:flex;gap:1.1em;align-items:center;border-radius:.8em;padding:1em 1.4em;margin-top:auto;margin-bottom:1.2em}
+.call.y{background:color-mix(in srgb,var(--yel) 22%,var(--sl))}
+.call.g{background:var(--soft)}
+.call .circ{background:var(--yel);color:#14213d}
+.call b{display:block;font-size:1.1em}
+.call span{font-size:.88em;color:var(--mute)}
+/* hub slide */
+.hub3{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr) minmax(0,1fr);gap:1.6em;align-items:center}
+.tiles{display:grid;gap:.7em}
+.tile{display:flex;gap:.8em;align-items:center;border:1px solid var(--line);border-radius:.6em;padding:.55em .9em;background:var(--sl)}
+.tile .circ{width:2.1em;height:2.1em;background:color-mix(in srgb,var(--blue) 14%,var(--sl));color:var(--blue)}
+.tile .circ .ic{width:1em;height:1em}
+.tile b{display:block;font-size:1.05em;line-height:1.3}
+.tile span{font-size:.8em;color:var(--mute)}
+.form{background:var(--blue);color:#fff;border-radius:.9em;padding:1.6em 1em;text-align:center;display:grid;justify-items:center;gap:.3em;position:relative}
+.form b{font-size:1.35em}
+.form span{font-size:.85em;color:#d8e6f6}
+.form .ic{width:2.4em;height:2.4em}
+/* report slides */
+.rep{display:grid;grid-template-columns:minmax(0,.66fr) minmax(0,1fr);gap:2.2em;flex:1}
+.catch{display:flex;gap:.8em;align-items:center;margin-bottom:1.1em}
+.catch strong{font-size:1.45em;color:var(--blue);line-height:1.25}
+.lab{font-size:.75em;font-weight:700;color:var(--mute);margin:0 0 .4em}
+.can{list-style:none;margin:0 0 1.1em;padding:0;display:grid;gap:.45em}
+.can li{display:flex;gap:.55em;align-items:flex-start;font-size:.95em;line-height:1.45}
+.can li::before{content:"";flex:none;width:1.05em;height:1.05em;margin-top:.2em;border-radius:50%;background:var(--blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.2l2.6 2.6L12 5.4' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E") center/80% no-repeat}
+.req{border:1px solid color-mix(in srgb,var(--red) 45%,transparent);background:color-mix(in srgb,var(--red) 7%,var(--sl));border-radius:.6em;padding:.6em .9em;margin-bottom:1.1em;display:flex;gap:.7em;align-items:center}
+.req .ic{color:var(--red);width:1.3em;height:1.3em;flex:none}
+.req small{display:block;font-size:.72em;font-weight:700;color:var(--red)}
+.req b{font-size:1em;line-height:1.35}
+.uses{display:flex;flex-wrap:wrap;gap:.45em;margin-bottom:.8em}
+.uses span{background:var(--soft);border-radius:99px;padding:.2em .85em;font-size:.82em}
+.note{font-size:.72em;color:var(--mute);margin:0}
+.mock{border:1px solid var(--line);border-radius:.6em;background:var(--sl);box-shadow:0 .2em .7em rgb(0 0 0/.08);display:flex;flex-direction:column;overflow:hidden;height:100%}
+.bar{display:flex;align-items:center;gap:.35em;padding:.45em .8em;background:var(--soft);font-size:.72em;color:var(--mute)}
+.bar i{width:.65em;height:.65em;border-radius:50%;background:var(--line);display:block}
+.bar span{margin-left:.6em}
+.mb{flex:1;padding:.8em 1em;display:flex;flex-direction:column;gap:.6em;overflow:hidden;font-size:.8em}
+.side{display:flex;flex-direction:column;min-height:0}
+.cap{font-size:.62em;color:var(--mute);text-align:right;margin:.35em 0 0}
+.tb{width:100%;border-collapse:collapse}
+.tb th{text-align:left;font-weight:700;color:var(--mute);background:var(--soft);padding:.45em .5em;font-size:.92em}
+.tb td{padding:.42em .5em;border-bottom:1px solid var(--line);white-space:nowrap}
+.tb .n{text-align:right;font-variant-numeric:tabular-nums}
+.srch{display:flex;gap:.6em}
+.srch span{background:var(--soft);border-radius:.4em;padding:.35em .7em;color:var(--mute);flex:1}
+.srch b{border:1px solid var(--line);border-radius:.4em;padding:.35em .7em;font-weight:500}
+.s-見込み{color:var(--grey)}.s-商談中{color:var(--blue)}.s-受注{color:var(--green)}.s-失注{color:var(--red)}
+.tabs{display:flex;justify-content:space-between;align-items:center}
+.tabs b{font-size:1.15em}
+.tabs span{display:flex;gap:.3em}
+.tabs i{font-style:normal;padding:.1em .8em;border-radius:99px;color:var(--mute)}
+.tabs i.on{background:color-mix(in srgb,var(--blue) 15%,var(--sl));color:var(--blue);font-weight:700}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));flex:1;border-left:1px solid var(--line);border-top:1px solid var(--line)}
+.cal div{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:.15em .25em;font-size:.82em;display:flex;flex-direction:column;gap:.15em;overflow:hidden}
+.cal .h{font-weight:700;color:var(--mute);text-align:center;display:block;padding:.2em}
+.cal .o{color:var(--line)}
+.ev{color:#fff;border-radius:.25em;padding:0 .3em;font-size:.88em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheet td,.sheet th{border:1px solid var(--line)}
+.sheet .act{outline:2px solid var(--blue);outline-offset:-2px;position:relative}
+.tip{position:absolute;right:0;top:calc(100% + .4em);background:var(--blue);color:#fff;font-weight:700;padding:.35em .7em;border-radius:.4em;white-space:nowrap;z-index:2;box-shadow:0 .2em .5em rgb(0 0 0/.15)}
+.kan{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.55em;flex:1}
+.col{background:var(--soft);border-radius:.5em;padding:.5em;display:flex;flex-direction:column;gap:.45em}
+.col>b{display:flex;align-items:center;gap:.4em}
+.col>b i{width:.6em;height:.6em;border-radius:50%;background:currentColor;display:block}
+.card{background:var(--sl);border-radius:.4em;padding:.45em .55em;box-shadow:0 .1em .3em rgb(0 0 0/.08)}
+.card b{display:block;color:var(--ink)}
+.card div{display:flex;justify-content:space-between;align-items:center;color:var(--mute);font-size:.9em}
+.card .pill{color:var(--blue)}
+.drag{outline:2px dashed var(--blue);outline-offset:2px;transform:rotate(-2deg)}
+.tl{display:grid;grid-template-columns:4em minmax(0,1fr);flex:1;grid-template-rows:auto repeat(3,1fr)}
+.hrs{display:grid;grid-template-columns:repeat(9,1fr);color:var(--mute);font-size:.85em;font-variant-numeric:tabular-nums}
+.who{font-weight:700;display:flex;align-items:center;border-top:1px solid var(--line)}
+.lane{position:relative;border-top:1px solid var(--line);background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px calc(100%/9))}
+.lane span{position:absolute;top:22%;bottom:22%;border-radius:.3em;color:#fff;font-weight:700;padding:0 .4em;display:flex;align-items:center;overflow:hidden;white-space:nowrap;font-size:.9em}
+.now{position:absolute;top:0;bottom:0;width:2px;background:var(--red);z-index:1}
+.map{position:relative;flex:1;border-radius:.4em;overflow:hidden}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.pop{position:absolute;left:46%;top:14%;background:var(--sl);border-radius:.4em;padding:.4em .7em;box-shadow:0 .2em .6em rgb(0 0 0/.18);line-height:1.4}
+.pop small{display:block;color:var(--mute)}
+.leg{position:absolute;right:.6em;bottom:.6em;background:var(--sl);border-radius:.4em;padding:.4em .7em;display:grid;gap:.15em}
+.leg span{display:flex;align-items:center;gap:.4em}
+.leg i{width:.65em;height:.65em;border-radius:50%;background:currentColor;display:block}
+.chips{display:flex;gap:.5em;flex-wrap:wrap}
+.chips span{border-radius:99px;padding:.2em .8em;background:color-mix(in srgb,currentColor 14%,var(--sl))}
+.chips b{margin-right:.4em}
+.pv{font-size:1.25em}
+.pv td,.pv th{border:1px solid var(--line);padding:.45em .7em}
+.pv th{background:var(--soft)}
+.pv .m{background:color-mix(in srgb,var(--green) 12%,var(--sl));text-align:right;color:var(--ink)}
+.pv .r{background:color-mix(in srgb,var(--blue) 10%,var(--sl));font-weight:700}
+.pv .t{font-weight:700}
+.pv .g{color:var(--blue);font-weight:900}
+.charts{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:1em;flex:1}
+.charts svg{width:100%;height:100%;display:block}
+.charts text{fill:var(--mute);font-size:11px}
+.charts .tt{fill:var(--ink);font-size:12px;font-weight:700}
+/* matrix */
+.mx{width:100%;border-collapse:collapse;font-size:1em}
+.mx th{padding:.55em .3em;font-size:.82em;line-height:1.3;color:#fff;background:var(--blue);border:2px solid var(--sl)}
+.mx th.p{background:var(--soft);color:var(--mute)}
+.mx th:first-child{background:none}
+.mx td{padding:.55em .3em;text-align:center;border-bottom:1px solid var(--line)}
+.mx td:first-child{text-align:left;font-weight:700;white-space:nowrap}
+.mx .y{color:var(--blue);font-weight:900;font-size:1.2em}
+.mx .x{color:var(--line)}
+/* tree */
+.tree{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,.7fr) minmax(0,1.4fr) auto minmax(0,1.4fr);grid-template-rows:repeat(8,1fr);gap:.4em 1em;flex:1;align-items:stretch}
+.root{grid-row:1/9;background:var(--navy);color:#fff;border-radius:.8em;display:grid;place-items:center;text-align:center;font-weight:900;font-size:1.35em;line-height:1.3;align-self:center;padding:1.4em .4em}
+.cat{background:var(--yel);color:#14213d;font-weight:900;border-radius:99px;display:grid;place-items:center;align-self:center;padding:.35em 0;font-size:1.05em}
+.pur{background:var(--soft);border-radius:.5em;display:flex;align-items:center;padding:0 .9em;font-size:.95em}
+.ar{color:var(--blue);display:flex;align-items:center;font-weight:900}
+.rpt{background:var(--blue);color:#fff;border-radius:.5em;display:flex;align-items:center;gap:.6em;padding:0 .9em;font-weight:700}
+/* practice */
+.prac{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.85fr) minmax(0,1fr);gap:1.4em;flex:1;align-items:stretch}
+.prac .tiles{grid-auto-rows:1fr}
+.prac .tile{align-items:center}
+.role{margin-top:.25em}
+.fcard{background:var(--navy);color:#fff;border-radius:.9em;padding:1.1em 1.2em;display:flex;flex-direction:column;gap:.4em}
+.fcard>b{display:flex;gap:.5em;align-items:center;font-size:1.15em;margin-bottom:.2em}
+.fcard>b .ic{color:var(--yel);width:1.2em;height:1.2em}
+.fcard span{background:rgb(255 255 255/.1);border-radius:.35em;padding:.3em .7em;font-size:.9em;flex:1;display:flex;align-items:center}
+/* summary */
+.big{font-size:2.5em;font-weight:900;line-height:1.3;margin:.4em 0 .8em}
+.big em{font-style:normal;color:var(--yel)}
+.pts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1em}
+.pts div{background:rgb(255 255 255/.08);border-radius:.8em;padding:1.1em;display:flex;gap:.9em;align-items:center;font-weight:700;font-size:1.1em;line-height:1.4}
+.q{background:var(--yel);color:#14213d;border-radius:.9em;padding:1.1em 1.5em;margin-top:auto;display:flex;gap:1em;align-items:center}
+.q small{display:block;font-weight:700}
+.q b{font-size:1.35em;line-height:1.4}
+/* notes */
+.notes{width:min(100%,calc((100svh - 150px)*16/9));margin:14px auto 0;background:var(--sl);border:1px solid var(--line);border-radius:12px;padding:14px 18px}
+.notes h3{font-size:13px;margin:0 0 4px;color:var(--blue)}
+.notes p{margin:0;font-size:15px}
+@media(max-width:760px){
+.deck{display:block;width:100%;overflow:visible;box-shadow:none;border-radius:0}
+.slide{aspect-ratio:auto;font-size:14px;border-radius:12px;margin-bottom:14px;box-shadow:0 1px 6px rgb(0 0 0/.06)}
+.in{position:static;padding:22px 18px 40px}
+.foot{left:18px;right:18px}
+.cover,.rep,.hub3,.prac,.pts{grid-template-columns:minmax(0,1fr)}
+.cover{padding:10px 0}
+.cover h2{font-size:30px}
+.flow{grid-template-columns:minmax(0,1fr)}
+.arr{transform:rotate(90deg);justify-self:center;line-height:1}
+.side{height:auto}
+.mock{height:auto}
+.scroll{overflow-x:auto}
+.mb{min-width:500px;min-height:300px;overflow:visible}
+.tree{grid-template-columns:minmax(0,.8fr) minmax(0,1.5fr) auto minmax(0,1.5fr);grid-template-rows:none;grid-auto-rows:44px}
+.root{display:none}
+.big{font-size:24px}
+.call{margin-top:16px}
+.mx{font-size:13px}
+.mx th{font-size:12px}
+.notes{width:100%}
+#fs{display:none}
+.top h1{flex-basis:100%}
+}
+#deck:fullscreen{width:100vw;height:100vh;border-radius:0;align-items:center;background:var(--navy)}
+@media(prefers-reduced-motion:no-preference){.deck{scroll-behavior:smooth}}
+</style>
+
+<header class="top">
+<h1>Zoho Creator レポート完全ガイド</h1>
+<div class="nav">
+<button id="prev" aria-label="前のスライド">‹</button>
+<span class="cnt" id="cnt">1 / 15</span>
+<button id="next" aria-label="次のスライド">›</button>
+<button id="nt" aria-pressed="false">ノート</button>
+<button id="fs">全画面</button>
+</div>
+</header>
+<div class="wrap">
+<main class="deck" id="deck" tabindex="0" aria-label="スライド"></main>
+<section class="notes" id="notes" hidden><h3>発表者ノート</h3><p id="ntx"></p></section>
+</div>
+
+<script>
+{
+const I={
+list:'<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1.2"/><circle cx="3.5" cy="12" r="1.2"/><circle cx="3.5" cy="18" r="1.2"/>',
+cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+sheet:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16M15 4v16"/>',
+kanban:'<rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="11" rx="1"/><rect x="17" y="4" width="4" height="7" rx="1"/>',
+tl:'<path d="M3 6h9M7 12h11M5 18h8"/><path d="M3 3v18" opacity=".5"/>',
+map:'<path d="M12 21s-6-6.2-6-11a6 6 0 1112 0c0 4.8-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/>',
+pt:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v16"/><path d="M11 13h7M11 16.5h7" opacity=".6"/>',
+pc:'<path d="M4 20h17"/><path d="M6 20v-6M10.5 20V8M15 20v-9M19.5 20V5"/>',
+form:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+db:'<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+pie:'<path d="M12 3a9 9 0 109 9h-9z"/><path d="M15 3.5A9 9 0 0120.5 9H15z"/>',
+key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M14.5 8.5l2 2"/>',
+swap:'<path d="M4 8h15l-4-4M20 16H5l4 4"/>',
+spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>',
+q:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-1 .7-1.5 1.2-1.5 2.5"/><circle cx="12" cy="17" r=".6"/>'
+};
+const ic=(n,sw)=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw||2}" stroke-linecap="round" stroke-linejoin="round">${I[n]}</svg>`;
+const ST={"見込み":"var(--grey)","商談中":"var(--blue)","受注":"var(--green)","失注":"var(--red)"};
+const pill=s=>`<span class="pill s-${s}">${s}</span>`;
+const DEALS=[["クラウド導入","北斗商事","佐藤","クラウド基本",180,"商談中"],["受発注アプリ","青葉工業","鈴木","業務アプリ",240,"受注"],["保守契約更新","港南物流","高橋","保守サポート",60,"見込み"],["在庫管理刷新","東邦建設","佐藤","業務アプリ",150,"受注"],["顧客管理構築","未来不動産","鈴木","クラウド基本",120,"商談中"],["日報アプリ","中央食品","高橋","業務アプリ",90,"見込み"],["見積システム","若葉製作所","佐藤","業務アプリ",210,"失注"]];
+const R=[["list","リスト","案件一覧"],["cal","カレンダー","商談予定"],["sheet","スプレッドシート","データ編集"],["kanban","カンバン","営業進捗"],["tl","タイムライン","時間単位の動き"],["map","マップ","顧客所在地"],["pt","ピボットテーブル","売上集計"],["pc","ピボットチャート","売上分析"]];
+const tile=r=>`<div class="tile"><span class="circ">${ic(r[0])}</span><div><b>${r[1]}</b><span>${r[2]}</span></div></div>`;
+const win=(t,body)=>`<div class="side"><div class="scroll mock"><div class="bar"><i></i><i></i><i></i><span>${t}</span></div><div class="mb">${body}</div></div><p class="cap">※ イメージ図（実際の画面とは異なります）</p></div>`;
+
+const M={
+list:()=>`<div class="srch"><span>🔍︎ 案件を検索</span><b>ステータス：すべて ▾</b></div><table class="tb"><tr><th>案件名</th><th>顧客名</th><th>担当</th><th class="n">金額(万円)</th><th>ステータス</th></tr>${DEALS.map(d=>`<tr><td>${d[0]}</td><td>${d[1]}</td><td>${d[2]}</td><td class="n">${d[4]}</td><td>${pill(d[5])}</td></tr>`).join('')}</table>`,
+cal:()=>{const ev={2:[["北斗商事","商談中"]],4:[["青葉工業","受注"],["港南物流","見込み"]],8:[["東邦建設","受注"]],10:[["未来不動産","商談中"]],15:[["中央食品","見込み"],["北斗商事","商談中"]],17:[["若葉製作所","失注"]],22:[["光陽電機","商談中"]],24:[["桜井商会","見込み"]]};let c="日月火水木金土".split('').map(d=>`<div class="h">${d}</div>`).join('');for(let i=0;i<35;i++){const d=i-1;const out=d<1||d>31;const n=d<1?30+d:d>31?d-31:d;c+=`<div><span class="${out?'o':''}">${n}</span>${(ev[d]||[]).map(e=>`<span class="ev" style="background:${ST[e[1]]}">${e[0]}</span>`).join('')}</div>`}return `<div class="tabs"><b>2026年12月</b><span><i class="on">月</i><i>週</i></span></div><div class="cal">${c}</div>`},
+sheet:()=>`<table class="tb sheet"><tr><th>案件名</th><th>顧客名</th><th>担当</th><th>商品</th><th class="n">金額</th><th>ステータス</th></tr>${DEALS.map((d,i)=>`<tr><td>${d[0]}</td><td>${d[1]}</td><td>${d[2]}</td><td>${d[3]}</td><td class="n">${d[4]}</td><td${i==2?' class="act"':''}>${d[5]}${i==2?' ▾<span class="tip">✎ クリックしてその場で編集</span>':''}</td></tr>`).join('')}</table>`,
+kanban:()=>{const C={"見込み":[["港南物流",60,"高橋"],["中央食品",90,"高橋"],["桜井商会",70,"鈴木"]],"商談中":[["北斗商事",180,"佐藤"],["未来不動産",120,"鈴木"]],"受注":[["青葉工業",240,"鈴木"],["東邦建設",150,"佐藤"]],"失注":[["若葉製作所",210,"佐藤"]]};return `<div class="kan">${Object.keys(C).map(k=>`<div class="col"><b style="color:${ST[k]}"><i></i><span style="color:var(--ink)">${k}　${C[k].length}</span></b>${C[k].map((c,j)=>`<div class="card${k=="商談中"&&j==0?' drag':''}"><b>${c[0]}</b><div>${c[1]}万円<span class="pill">${c[2]}</span></div></div>`).join('')}</div>`).join('')}</div>`},
+tl:()=>{const P=[["佐藤",[[9.5,11,"北斗商事","商談中"],[13,14.5,"東邦建設","受注"],[16,17.5,"若葉製作所","失注"]]],["鈴木",[[10,12,"青葉工業","受注"],[14,15.5,"未来不動産","商談中"]]],["高橋",[[9,10.5,"港南物流","見込み"],[11.5,13,"中央食品","見込み"],[15,16.5,"桜井商会","見込み"]]]];const p=h=>((h-9)/9*100).toFixed(2)+'%';return `<div class="tabs"><b>12月8日（火）</b><span><i class="on">日</i><i>週</i><i>月</i></span></div><div class="tl"><div></div><div class="hrs">${[9,10,11,12,13,14,15,16,17].map(h=>`<span>${h}:00</span>`).join('')}</div>${P.map(([n,e],i)=>`<div class="who">${n}</div><div class="lane">${i==0?`<i class="now" style="left:${p(13.5)}"></i>`:''}${e.map(x=>`<span style="left:${p(x[0])};width:calc(${p(x[1]+9-x[0])} - 3px);background:${ST[x[3]]}">${x[2]}</span>`).join('')}</div>`).join('')}</div>`},
+map:()=>{const pins=[[12,18,"受注"],[35,24,"商談中"],[42,48,"受注"],[18,58,"見込み"],[60,16,"見込み"],[63,58,"商談中"],[33,82,"見込み"],[8,86,"受注"]];return `<div class="map"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><rect width="100" height="100" fill="color-mix(in srgb,var(--green) 12%,var(--sl))"/><rect x="72" width="28" height="100" fill="color-mix(in srgb,var(--blue) 22%,var(--sl))"/><path d="M0 32H100M0 70H72M25 0V100M52 0V100" stroke="var(--sl)" stroke-width="2.4" vector-effect="non-scaling-stroke" style="stroke-width:6px"/></svg>${pins.map(p=>`<svg viewBox="0 0 24 24" style="position:absolute;left:${p[0]}%;top:${p[1]}%;width:2.4em;height:2.4em;transform:translate(-50%,-100%)"><path d="M12 23s-8-7.5-8-13a8 8 0 1116 0c0 5.5-8 13-8 13z" fill="${ST[p[2]]}" stroke="#fff" stroke-width="1.5"/><circle cx="12" cy="10" r="3" fill="#fff"/></svg>`).join('')}<div class="pop"><b>北斗商事</b><small>東京都港区</small><span style="color:var(--blue)">クラウド導入｜商談中</span></div><div class="leg">${["受注","商談中","見込み"].map(k=>`<span style="color:${ST[k]}"><i></i><span style="color:var(--ink)">${k}</span></span>`).join('')}</div></div>`},
+pt:()=>{const D=[["佐藤",120,180,150],["鈴木",90,140,210],["高橋",160,110,130]];const t=[1,2,3].map(i=>D.reduce((a,d)=>a+d[i],0));return `<div class="chips"><span style="color:var(--blue)"><b>行</b><span style="color:var(--ink)">担当者</span></span><span style="color:var(--green)"><b>列</b><span style="color:var(--ink)">月</span></span><span style="color:#c98a00"><b>値</b><span style="color:var(--ink)">案件金額の合計</span></span></div><table class="tb pv"><tr><th>担当者＼月</th><th class="m">10月</th><th class="m">11月</th><th class="m">12月</th><th class="n">合計</th></tr>${D.map(d=>`<tr><td class="r">${d[0]}</td>${d.slice(1).map(v=>`<td class="n">${v}</td>`).join('')}<td class="n t">${d[1]+d[2]+d[3]}</td></tr>`).join('')}<tr><th>合計</th>${t.map(v=>`<th class="n">${v}</th>`).join('')}<th class="n g">${t[0]+t[1]+t[2]}</th></tr></table><p class="cap" style="font-size:.8em">単位：万円</p>`},
+pc:()=>{const S=[["佐藤","var(--blue)",[120,180,150]],["鈴木","var(--green)",[90,140,210]],["高橋","var(--yel)",[160,110,130]]];const x0=34,y0=200,hh=160,gw=104;let b='';[0,50,100,150,200,250].forEach(v=>{const y=y0-v/250*hh;b+=`<line x1="${x0}" x2="356" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${x0-6}" y="${y+4}" text-anchor="end">${v}</text>`});["10月","11月","12月"].forEach((m,i)=>{S.forEach((s,j)=>{const v=s[2][i],h=v/250*hh,x=x0+14+i*gw+j*26;b+=`<rect x="${x}" y="${y0-h}" width="22" height="${h}" fill="${s[1]}" rx="2"/>`});b+=`<text x="${x0+14+i*gw+37}" y="${y0+16}" text-anchor="middle">${m}</text>`});b+=S.map((s,j)=>`<rect x="${110+j*70}" y="230" width="10" height="10" fill="${s[1]}"/><text x="${124+j*70}" y="239">${s[0]}</text>`).join('');const P=[["クラウド基本",45,"var(--blue)"],["業務アプリ",35,"var(--red)"],["保守サポート",20,"var(--yel)"]];let o=0,d='';P.forEach(p=>{d+=`<circle cx="110" cy="115" r="60" fill="none" stroke="${p[2]}" stroke-width="34" pathLength="100" stroke-dasharray="${p[1]} ${100-p[1]}" stroke-dashoffset="${25-o}"/>`;o+=p[1]});return `<div class="charts"><svg viewBox="0 0 370 250"><text class="tt" x="185" y="16" text-anchor="middle">担当者別 月別売上（万円）</text>${b}</svg><svg viewBox="0 0 220 250"><text class="tt" x="110" y="16" text-anchor="middle">商品構成比（%）</text>${d}<text x="110" y="121" text-anchor="middle" class="tt">100%</text>${P.map((p,i)=>`<rect x="20" y="${196+i*17}" width="10" height="10" fill="${p[2]}"/><text x="35" y="${205+i*17}">${p[0]}　${p[1]}%</text>`).join('')}</svg></div>`}
+};
+
+const REP=[
+{k:"list",t:"① リストレポート",c:"データを一覧で見る",can:["データを一覧で表示する","検索・絞り込み・並べ替えができる","1件ずつ詳細を確認できる"],req:"なし（フォーム作成時に自動生成）",u:["顧客管理","案件管理","問い合わせ管理"],n:"※ 表形式のほか、カード型の表示もあります",w:"営業案件 ― リスト",nt:"最も基本となるレポートです。フォームを作ると自動で作られます。まず全件を眺める、探す、という用途に使います。表形式のほかにカード型の表示もありますが、今日は表形式で紹介します。"},
+{k:"cal",t:"② カレンダーレポート",c:"予定を日付で把握する",can:["日付を基準にデータを配置する","月・週の単位で切り替えて確認できる","予定の重なりや空きがわかる"],req:"日付 または 日時",u:["商談予定","訪問予定","研修日程"],n:"",w:"営業案件 ― カレンダー（月表示）",nt:"日付や日時のフィールドを基準に、データをカレンダーに並べます。月や週の単位で、予定の重なりや空き状況を確認できます。日付フィールドがないと作れない点に注意してください。"},
+{k:"sheet",t:"③ スプレッドシートレポート",c:"セルを直接編集する",can:["Excelのような行列形式で表示する","セルをクリックしてその場で修正できる","複数件をまとめて手早く更新できる"],req:"なし",u:["商品マスター","顧客データ","実績管理"],n:"※ リスト＝「見る・探す」、スプレッドシート＝「表のまま直す」",w:"営業案件 ― スプレッドシート",nt:"見た目はリストに似ていますが、目的が違います。リストは見る・探すため、スプレッドシートは表のままセルを直接直すためのレポートです。編集できる範囲は設定や権限によって変わります。"},
+{k:"kanban",t:"④ カンバンレポート",c:"進捗を見える化する",can:["ステータスごとにカードを分類する","業務の進み具合をひと目で把握できる","カードの移動で状態を変えられる場合も"],req:"単一選択（ドロップダウン等）",u:["営業パイプライン","タスク管理","問い合わせ対応"],n:"※ カード移動による変更は、設定や権限によって異なります",w:"営業案件 ― カンバン（ステータス別）",nt:"ステータスのような単一選択の項目ごとに、カードを列に分けて並べます。どの段階に何件あるかがひと目でわかります。カードを動かしてステータスを変えられる場合がありますが、設定や権限によって異なります。"},
+{k:"tl",t:"⑤ タイムラインレポート",c:"時間単位の動きを見る",can:["日時を基準に時間軸の上へ配置する","日・週・月の単位で表示できる","日単位の表示はタイムラインだけ"],req:"日時（date-time）",u:["訪問の時間管理","会議室の予約","作業予定"],n:"※ 月の予定の俯瞰＝カレンダー、時間単位の動き＝タイムライン",w:"営業案件 ― タイムライン（日表示）",nt:"日時フィールドを基準に、レコードを時間軸の上に並べます。日・週・月の表示ができ、特に日単位の表示はタイムラインだけの特長です。月の予定を俯瞰するならカレンダー、1日の時間ごとの動きを見るならタイムライン、と使い分けます。"},
+{k:"map",t:"⑥ マップレポート",c:"データを地図で把握する",can:["住所・位置情報を地図上に表示する","地域ごとの顧客分布がわかる","訪問ルートの検討に使える"],req:"位置情報（住所）",u:["営業訪問先","店舗管理","現場管理"],n:"",w:"営業案件 ― マップ（顧客所在地）",nt:"住所などの位置情報をもとに、レコードを地図上のピンとして表示します。どの地域に顧客が集まっているか、どう回れば効率がよいかを地理的な視点で確認できます。"},
+{k:"pt",t:"⑦ ピボットテーブル",c:"数値を集計する",can:["行・列・値の3つを決めて集計する","合計・件数などを自動で計算する","担当者別×月別など多角的に比べる"],req:"集計できる数値項目＋分類項目",u:["担当者別売上","商品別売上","月別受注件数"],n:"※ 次のピボットチャートと対で覚える：数字で見る ⇄ 形で見る",w:"営業案件 ― ピボットテーブル",nt:"行、列、値の3つを決めるだけで集計表ができます。この例では行に担当者、列に月、値に案件金額の合計を置いています。次のピボットチャートとの違いは、数字で見るか、形で見るかです。"},
+{k:"pc",t:"⑧ ピボットチャート",c:"集計結果をグラフで見る",can:["集計したデータをグラフにする","数値の差や推移をひと目で比べる","棒・折れ線・円・ファネルなどに対応"],req:"ピボットテーブルと同じ",u:["売上推移","商品構成比","担当者別実績"],n:"",w:"営業案件 ― ピボットチャート",nt:"ピボットテーブルと同じ集計を、グラフで表示します。左は担当者ごとの月別売上、右は商品ごとの構成比です。数字の細かさより、傾向や差を直感的につかみたいときに使います。"}
+];
+
+const S=[];
+const head=(k,t)=>`<p class="kick">${k}</p><h2>${t}</h2>`;
+const hubSvg=()=>{let l='',n='';for(let i=0;i<8;i++){const a=(-90+i*45)*Math.PI/180,x=200+150*Math.cos(a),y=200+150*Math.sin(a);l+=`<line x1="200" y1="200" x2="${x}" y2="${y}" stroke="#9fc1e8" stroke-opacity=".5" stroke-width="2"/>`;n+=`<circle cx="${x}" cy="${y}" r="32" fill="#fff"/><g transform="translate(${x-15} ${y-15}) scale(1.25)" style="color:#226db4"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${I[R[i][0]]}</svg></g>`}return `<svg viewBox="0 0 400 400">${l}<circle cx="200" cy="200" r="62" fill="#226db4" stroke="#fff" stroke-width="4"/><g transform="translate(180 160) scale(1.65)" style="color:#fff"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${I.db}</svg></g><text x="200" y="232" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">営業案件</text>${n}</svg>`};
+
+S.push({d:1,h:`<div class="cover"><div><p class="eb">Zoho Creator 解説</p><h2>Zoho Creator<br>レポート完全ガイド</h2><p>データを見える化し、業務に活用する<br>8つの表示形式</p></div><div class="hub">${hubSvg()}</div></div>`,nt:"本日は、Zoho Creatorのレポート機能を8種類の表示形式に分けて紹介します。ゴールは、自分の業務にどのレポートを使えばよいかを判断できるようになることです。"});
+
+S.push({h:`${head("レポートの基本","そもそもレポートとは？")}<p class="lead">フォームに登録したデータを、目的に応じて表示・活用する機能です</p><div class="flow"><div class="step"><span class="circ">${ic('form')}</span><b>フォーム</b><em>データを登録する</em><small>案件名・金額・ステータスなどを入力</small></div><span class="arr">→</span><div class="step"><span class="circ">${ic('db')}</span><b>データ</b><em>データを蓄積する</em><small>登録内容が1件ずつ保存される</small></div><span class="arr">→</span><div class="step hl"><span class="circ">${ic('pie')}</span><b>レポート</b><em>表示・活用する</em><small>目的に合わせて見せ方を選ぶ</small></div></div><div class="call y"><span class="circ">${ic('spark')}</span><div><b>フォームを作ると、リストレポートが自動で1つ作成されます</b><span>まずは自動作成されたリストでデータを確認し、目的に応じて別のレポートを追加しましょう</span></div></div>`,nt:"フォームで集めたデータを、目的に合わせて見せる仕組みがレポートです。フォームを作成すると、リストレポートが自動で1つ作られます。同じデータでも、見る目的によって最適な表示形式は変わります。"});
+
+S.push({h:`${head("レポートの基本","1つのデータから複数のレポートを作れる")}<div class="hub3"><div class="tiles">${R.slice(0,4).map(tile).join('')}</div><div class="form">${ic('form')}<b>営業案件フォーム</b><span>データは1か所</span></div><div class="tiles">${R.slice(4).map(tile).join('')}</div></div><div class="call g"><span class="circ" style="background:var(--blue);color:#fff">${ic('swap')}</span><div><b>画面上で表示形式を切り替えられる（例：リスト ⇄ カンバン ⇄ カレンダー）</b><span>ピボットテーブル・ピボットチャートは集計専用のため、切替の対象外です</span></div></div>`,nt:"同じ営業案件データから、8種類のレポートを作れます。データを入れ直す必要はありません。作ったレポートは画面上で別の形式に切り替えて見ることもできますが、ピボットの2種類は集計専用のため切替の対象外です。"});
+
+REP.forEach((r,i)=>S.push({h:`${head(`8種類のレポート ｜ ${i+1} / 8`,r.t)}<div class="rep"><div><div class="catch"><span class="circ">${ic(r.k)}</span><strong>${r.c}</strong></div><p class="lab">できること</p><ul class="can">${r.can.map(c=>`<li>${c}</li>`).join('')}</ul><div class="req">${ic('key')}<div><small>前提条件（必要なフィールド）</small><b>${r.req}</b></div></div><p class="lab">業務での利用例</p><div class="uses">${r.u.map(u=>`<span>${u}</span>`).join('')}</div>${r.n?`<p class="note">${r.n}</p>`:''}</div>${win(r.w,M[r.k]())}</div>`,nt:r.nt}));
+
+{const F=[["絞り込み（フィルタ）",[1,1,1,1,1,1,0,0]],["並べ替え",[1,1,1,1,1,1,0,0]],["クイックフィルタ",[1,1,1,1,1,1,0,0]],["グループ化",[1,1,0,0,1,0,0,0]],["表示形式の切替",[1,1,1,1,1,1,0,0]]];
+const H=["リスト","カレンダー","スプレッド<br>シート","カンバン","タイム<br>ライン","マップ","ピボット<br>テーブル","ピボット<br>チャート"];
+S.push({h:`${head("使い分けと実践","全レポート共通の便利機能")}<p class="lead">ピボット以外の6種類は、同じ操作で絞り込み・並べ替えができます</p><div class="scroll"><table class="mx"><tr><th></th>${H.map((h,i)=>`<th${i>5?' class="p"':''}>${h}</th>`).join('')}</tr>${F.map(f=>`<tr><td>${f[0]}</td>${f[1].map(v=>v?'<td class="y">✓</td>':'<td class="x">―</td>').join('')}</tr>`).join('')}</table></div><p class="note" style="margin-top:1em;font-size:.85em">グループ化はリスト・カレンダー・タイムラインで使えます。各レポートの紹介では、この共通機能の説明を省略しています。</p>`,nt:"ここで共通機能をまとめます。絞り込み、並べ替え、クイックフィルタ、表示の切替は、ピボット以外の6種類で同じように使えます。グループ化はリスト、カレンダー、タイムラインで使えます。"});}
+
+{const L=[["データ","全件を見る・探す",0],["データ","表のまま直す",2],["時間","月・週の予定を見る",1],["時間","時間単位の動きを見る",4],["状態","進捗・段階を見る",3],["場所","所在地・分布を見る",5],["数値","集計表で見る",6],["数値","グラフで傾向を見る",7]];
+let g='<div class="root">何を<br>見たい？</div>',row=1;
+const spans={"データ":2,"時間":2,"状態":1,"場所":1,"数値":2};let last='';
+L.forEach((l,i)=>{const r=i+1;if(l[0]!==last){g+=`<div class="cat" style="grid-row:${r}/span ${spans[l[0]]}">${l[0]}</div>`;last=l[0]}g+=`<div class="pur" style="grid-row:${r}">${l[1]}</div><div class="ar" style="grid-row:${r}">→</div><div class="rpt" style="grid-row:${r}">${ic(R[l[2]][0])}${R[l[2]][1]}</div>`});
+S.push({h:`${head("使い分けと実践","目的からレポートを選ぶ")}<div class="tree">${g}</div>`,nt:"迷ったら、まず何を見たいかを考えます。データそのもの、時間、状態、場所、数値の5つに分けると、どのレポートを選べばよいかが決まります。同じ時間でも、月の予定ならカレンダー、時間単位の動きならタイムラインです。"});}
+
+{const T=[["list","リスト","全案件を確認","全員","var(--grey)"],["kanban","カンバン","営業進捗を確認","営業担当","var(--green)"],["cal","カレンダー","商談予定を確認","営業担当","var(--green)"],["map","マップ","顧客所在地を確認","営業担当","var(--green)"],["pt","ピボットテーブル","担当者別・商品別に集計","マネージャー","var(--red)"],["pc","ピボットチャート","月別の売上推移を分析","マネージャー","var(--red)"]];
+const t=x=>`<div class="tile"><span class="circ">${ic(x[0])}</span><div><b>${x[1]}</b><span>${x[2]}</span><div class="role"><span class="pill" style="color:${x[4]}">${x[3]}</span></div></div></div>`;
+S.push({h:`${head("使い分けと実践","実践例：営業案件管理アプリ")}<p class="lead">1つのフォームから、6つの視点で業務全体を見える化する</p><div class="prac"><div class="tiles">${T.slice(0,3).map(t).join('')}</div><div class="fcard"><b>${ic('form')}営業案件フォーム</b>${["案件名","顧客名","営業担当者","商品","案件金額","ステータス","商談日時","顧客住所"].map(f=>`<span>${f}</span>`).join('')}</div><div class="tiles">${T.slice(3).map(t).join('')}</div></div>`,nt:"最後に実践例です。営業案件フォームの8項目だけで、6つのレポートを使い分けられます。営業担当はカンバンとカレンダーで日々の動きを、マネージャーはピボットで数字を見る、というように役割ごとに見るレポートが変わります。"});}
+
+S.push({d:1,h:`<p class="kick" style="color:var(--yel)">まとめ</p><p class="big">フォームは、データを集める仕組み。<br><em>レポートは、データを活用する仕組み。</em></p><div class="pts"><div><span class="circ">${ic('db')}</span>データは一度登録すればよい</div><div><span class="circ">${ic('swap')}</span>目的に応じて見せ方を変えられる</div><div><span class="circ">${ic('key')}</span>前提となるフィールドを先に設計する</div></div><div class="q"><span class="circ" style="background:#14213d;color:var(--yel)">${ic('q')}</span><div><small>考えてみましょう</small><b>自社の業務では、どのレポートがあれば仕事がもっと便利になるでしょうか？</b></div></div>`,nt:"フォームはデータを集める仕組み、レポートはデータを活用する仕組みです。データは一度登録すれば、目的に応じて見せ方を変えられます。ただし、レポートごとに必要なフィールドがあるので、フォームの設計段階で考えておくことが大切です。最後に、自社の業務でどのレポートが役立ちそうか、少し考えてみてください。"});
+
+const deck=document.getElementById('deck');
+deck.innerHTML=S.map((s,i)=>`<section class="slide${s.d?' dark':''}" id="s${i+1}" aria-label="スライド${i+1}"><div class="in">${s.h}<div class="foot"><span>Zoho Creator レポート完全ガイド</span><span>${i+1}</span></div></div></section>`).join('');
+const slides=[...deck.children],cnt=document.getElementById('cnt'),ntx=document.getElementById('ntx'),notes=document.getElementById('notes'),nt=document.getElementById('nt');
+let cur=0;
+const set=i=>{cur=i;cnt.textContent=`${i+1} / ${S.length}`;ntx.textContent=S[i].nt||''};
+const go=i=>{i=Math.max(0,Math.min(S.length-1,i));slides[i].scrollIntoView({block:matchMedia('(max-width:760px)').matches?'start':'nearest',inline:'start'});set(i);try{history.replaceState(null,'','#s'+(i+1))}catch(e){}};
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>.6)set(slides.indexOf(e.target))})},{root:null,threshold:[.6]});
+slides.forEach(s=>io.observe(s));
+document.getElementById('prev').onclick=()=>go(cur-1);
+document.getElementById('next').onclick=()=>go(cur+1);
+nt.onclick=()=>{notes.hidden=!notes.hidden;nt.setAttribute('aria-pressed',String(!notes.hidden))};
+document.getElementById('fs').onclick=async()=>{try{document.fullscreenElement?await document.exitFullscreen():await deck.requestFullscreen()}catch(e){}};
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;if(e.key=='ArrowRight'||e.key=='PageDown'||e.key==' '){e.preventDefault();go(cur+1)}else if(e.key=='ArrowLeft'||e.key=='PageUp'){e.preventDefault();go(cur-1)}else if(e.key=='Home'){go(0)}else if(e.key=='End'){go(S.length-1)}});
+const fromHash=()=>{const m=location.hash.match(/^#s(\d+)$/);if(m)go(+m[1]-1)};
+addEventListener('hashchange',fromHash);
+set(0);requestAnimationFrame(fromHash);
+}
+</script>

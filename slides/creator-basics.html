@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zoho Creator 基本理解</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Zen+Kaku+Gothic+New:wght@700;900&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* ===========================================
+   テーマ（配色表＋3機能の色）
+   フォーム＝青／レポート＝緑／ダッシュボード＝紫
+   =========================================== */
+:root{
+  --ink:#0F172A; --sub:#6F747F; --line:#DCE3F2; --card:#F0F4FE; --soft:#6C93EE; --on-accent:#141414;
+  --brand:#1557E6; --brand-2:#E8EEFD; --accent:#00A896; --accent-2:#E3F6F3; --ok:#0B6B5E;
+  --form:#1557E6; --form-2:#E8EEFD;
+  --report:#00A896; --report-ink:#0B6B5E; --report-2:#E3F6F3;
+  --dash:#6D4AE0; --dash-2:#EFEBFD;
+  --font-body:"Noto Sans JP",sans-serif;
+  --font-head:"Zen Kaku Gothic New","Noto Sans JP",sans-serif;
+  --font-num:"Outfit","Noto Sans JP",sans-serif;
+  --stage-bg:#0F172A; --slide-bg:#FFFFFF;
+  --ease:cubic-bezier(0.16,1,0.3,1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+
+/* ===========================================
+   固定16:9ステージ（frontend-slides の viewport-base）
+   =========================================== */
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--stage-bg,#000)}
+.deck-viewport{position:fixed;inset:0;overflow:hidden;background:var(--stage-bg,#000)}
+.deck-stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;transform-origin:0 0;background:var(--slide-bg,#fff)}
+.slide{position:absolute;inset:0;width:1920px;height:1080px;overflow:hidden;display:block;visibility:hidden;opacity:0;pointer-events:none;background:var(--slide-bg,#fff)}
+.slide.active,.slide.visible{visibility:visible;opacity:1;pointer-events:auto;z-index:1}
+img,video,canvas,svg{max-width:100%;max-height:100%}
+.deck-controls{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:1000}
+@media print{
+  html,body{width:1920px;height:auto;overflow:visible;background:#fff}
+  .deck-viewport{position:static;overflow:visible;background:#fff}
+  .deck-stage{position:static;width:auto;height:auto;transform:none!important;background:none}
+  .slide{position:relative;display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;width:1920px;height:1080px;break-after:page;page-break-after:always}
+  .slide:last-child{break-after:auto;page-break-after:auto}
+  .deck-controls,#progress{display:none!important}
+  .slide > *,.anim{opacity:1!important;transform:none!important}
+  @page{size:1920px 1080px;margin:0}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.2s!important}
+  .slide > *,.anim{transform:none!important}
+}
+
+/* ===========================================
+   スライドの基本（1920×1080で設計）
+   =========================================== */
+body{font-family:var(--font-body);color:var(--ink)}
+.slide{display:flex;flex-direction:column;padding:60px 96px 66px;transition:opacity .35s ease}
+.slide::after{content:attr(data-no);position:absolute;right:48px;bottom:33px;font:600 19.5px var(--font-num);color:var(--sub)}
+.slide:not(.cover):not(.closing)::before{content:"";position:absolute;left:0;top:0;width:12px;height:180px;background:var(--brand)}
+h1,h2,h3,.big-t{font-family:var(--font-head)}
+h1{font-size:84px;font-weight:900;line-height:1.25}
+h2{font-size:54px;font-weight:900;line-height:1.3;margin-bottom:10px}
+.lead{font-size:30px;color:var(--sub);line-height:1.6;margin-bottom:30px}
+p,li,th{font-size:30px;line-height:1.6}
+td{font-size:32px;line-height:1.5}
+.tag{display:inline-block;align-self:flex-start;font-size:21px;font-weight:700;letter-spacing:.06em;color:var(--brand);background:var(--brand-2);padding:7px 20px;border-radius:999px;margin-bottom:20px}
+b.hl{background:linear-gradient(transparent 60%,#C9D8FB 60%)}
+.grid{display:grid;gap:28px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.card{border:1.5px solid var(--line);border-radius:22px;padding:30px 36px;background:var(--card)}
+.card h3{font-size:34px;font-weight:900;margin-bottom:10px}
+.card p,.card li{font-size:28px}
+.card ul{padding-left:1.2em}
+.point{margin-top:auto;display:flex;gap:24px;align-items:center;background:var(--brand-2);border:2px solid var(--brand);border-radius:22px;padding:26px 36px}
+.point .lbl{flex:none;font:800 22px var(--font-body);color:#fff;background:var(--brand);border-radius:999px;padding:6px 18px}
+.point p{font-size:30px}
+.num{font:800 54px var(--font-num);line-height:1;color:var(--brand)}
+.mini{font-size:22px;color:var(--sub)}
+
+/* 3機能のチップ・色 */
+.fn{display:inline-flex;align-items:center;gap:10px;font-weight:800;border-radius:999px;padding:6px 22px;font-size:26px;white-space:nowrap}
+.fn.form{background:var(--form);color:#fff}
+.fn.report{background:var(--report);color:var(--on-accent)}
+.fn.dash{background:var(--dash);color:#fff}
+.c-form{color:var(--form)}.c-report{color:var(--report-ink)}.c-dash{color:var(--dash)}
+.bg-form{background:var(--form-2);border-color:#C9D8FB}
+.bg-report{background:var(--report-2);border-color:#A8E0D7}
+.bg-dash{background:var(--dash-2);border-color:#D9CFFA}
+
+/* 流れ図 */
+.flow{display:flex;align-items:stretch}
+.flow .step{flex:1;border-radius:22px;padding:28px 24px;text-align:center;background:var(--card);border:1.5px solid var(--line)}
+.steps6 .step{padding:48px 14px}
+.flow .arrow{width:72px;display:flex;align-items:center;justify-content:center;font-size:46px;color:var(--soft);flex:none}
+.step .k{font:700 22px var(--font-body);color:var(--sub);margin-bottom:6px}
+.step .t{font-family:var(--font-head);font-size:38px;font-weight:900}
+.step .d{font-size:25px;color:var(--sub);margin-top:8px;line-height:1.5}
+
+/* 表 */
+table{border-collapse:collapse;width:100%}
+th,td{border-bottom:1.5px solid var(--line);padding:24px 26px;text-align:left;vertical-align:middle}
+th{background:var(--card);font-weight:800;font-size:24px;color:var(--sub)}
+td.lbl{font-weight:800;white-space:nowrap}
+
+/* 表紙・まとめ */
+.cover{justify-content:center;color:#fff;background:
+  radial-gradient(circle at 88% 18%, rgba(108,147,238,.55) 0 220px, transparent 221px),
+  radial-gradient(circle at 96% 78%, rgba(0,168,150,.9) 0 140px, transparent 141px),
+  radial-gradient(circle at 80% 70%, rgba(109,74,224,.85) 0 90px, transparent 91px),
+  radial-gradient(circle at 78% 92%, rgba(255,255,255,.10) 0 300px, transparent 301px),
+  var(--brand)}
+.cover .tag{background:rgba(255,255,255,.16);color:#fff}
+.cover .sub{font-size:34px;opacity:.92;margin-top:26px}
+.cover .parts{display:flex;gap:22px;margin-top:56px}
+.cover .parts div{background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.3);border-radius:18px;padding:20px 30px;font-size:28px;font-weight:700;display:flex;gap:14px;align-items:center}
+.cover .dot{width:20px;height:20px;border-radius:50%;display:inline-block}
+
+/* 画面イメージ（モック） */
+.mock{background:#fff;border:1.5px solid var(--line);border-radius:22px;box-shadow:0 18px 40px rgba(15,23,42,.08);overflow:hidden}
+.mock .bar{display:flex;align-items:center;gap:10px;padding:16px 24px;border-bottom:1.5px solid var(--line);background:var(--card);font:700 22px var(--font-body);color:var(--sub)}
+.mock .bar i{width:14px;height:14px;border-radius:50%;background:#C9D2E3;display:inline-block}
+.mock .bar span{margin-left:12px}
+.field{display:grid;grid-template-columns:200px 1fr;gap:18px;align-items:center;padding:11px 30px}
+.field label{font-size:23px;font-weight:700}
+.field .in{height:50px;border:1.5px solid var(--line);border-radius:10px;background:#fff;display:flex;align-items:center;padding:0 16px;font-size:22px;color:var(--sub)}
+.field .req{color:var(--form);margin-left:6px}
+.btn{display:inline-block;background:var(--form);color:#fff;font-weight:800;font-size:22px;border-radius:10px;padding:10px 30px}
+
+/* データベース（円柱） */
+.db{position:relative;width:220px;height:200px;flex:none;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#fff;font-weight:800;font-size:26px;text-align:center;line-height:1.35}
+.db::before{content:"";position:absolute;inset:22px 0 0 0;background:var(--ink);border-radius:0 0 110px 110px / 0 0 34px 34px}
+.db::after{content:"";position:absolute;left:0;right:0;top:0;height:46px;border-radius:50%;background:#334155;border:3px solid var(--ink)}
+.db span{position:relative;z-index:1;margin-top:28px}
+.db small{position:relative;z-index:1;font-size:20px;font-weight:500;opacity:.85}
+
+/* ダッシュボードのモック */
+.kpi{border-radius:16px;padding:18px 22px;background:var(--dash-2)}
+.kpi .k{font-size:20px;color:var(--sub);font-weight:700}
+.kpi .v{font:800 52px var(--font-num);color:var(--dash);line-height:1.1}
+.kpi .v small{font-size:24px;margin-left:4px}
+.bars{display:flex;align-items:flex-end;gap:18px;height:200px;padding:0 6px;border-bottom:2px solid var(--line)}
+.bars div{flex:1;background:var(--dash);border-radius:8px 8px 0 0;position:relative}
+.bars div:nth-child(odd){background:#9C86EC}
+.blabels{display:flex;gap:18px;padding:6px 6px 0}
+.blabels span{flex:1;text-align:center;font:600 18px var(--font-num);color:var(--sub)}
+.stack{display:flex;height:34px;border-radius:10px;overflow:hidden}
+.legend{display:flex;gap:22px;margin-top:10px;font-size:19px;color:var(--sub)}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-1px}
+
+/* 理解度チェック */
+.quiz li{list-style:none;display:grid;grid-template-columns:64px 1fr 300px;align-items:center;gap:20px;padding:24px 30px;border:1.5px solid var(--line);border-radius:16px;margin-bottom:14px;font-size:30px}
+.quiz .qn{font:800 34px var(--font-num);color:var(--brand)}
+.quiz .ans{justify-self:end;visibility:hidden}
+.show-ans .quiz .ans{visibility:visible}
+.reveal-btn{align-self:flex-start;margin-top:10px;background:var(--ink);color:#fff;border:0;border-radius:12px;padding:12px 26px;font:700 22px var(--font-body);cursor:pointer}
+.reveal-btn:hover{background:var(--brand)}
+
+/* 表示アニメーション */
+.slide > *{opacity:0;transform:translateY(26px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.slide.visible > *{opacity:1;transform:none}
+.slide.visible > *:nth-child(2){transition-delay:.08s}
+.slide.visible > *:nth-child(3){transition-delay:.16s}
+.slide.visible > *:nth-child(4){transition-delay:.24s}
+.slide.visible > *:nth-child(5){transition-delay:.32s}
+.anim{opacity:0;transform:translateY(16px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
+.slide.visible .anim{opacity:1;transform:none}
+.slide.visible .anim.d1{transition-delay:.25s}.slide.visible .anim.d2{transition-delay:.4s}.slide.visible .anim.d3{transition-delay:.55s}
+.slide.visible .anim.d4{transition-delay:.7s}.slide.visible .anim.d5{transition-delay:.85s}.slide.visible .anim.d6{transition-delay:1s}
+
+/* スライド外の操作パーツ */
+#progress{position:fixed;left:0;top:0;height:4px;background:var(--accent);transition:width .25s;z-index:1001}
+.deck-controls{display:flex;align-items:center;gap:14px;color:#cfd6df;font:600 14px var(--font-num);opacity:0;transition:opacity .2s}
+body:hover .deck-controls{opacity:1}
+.deck-controls button{background:#1E293B;color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer;font-size:14px;font-family:var(--font-body)}
+.deck-controls button:hover{background:var(--brand)}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div class="deck-viewport">
+<main class="deck-stage" id="deckStage">
+
+<!-- ========== 表紙 ========== -->
+<section class="slide cover">
+  <span class="tag">Zoho Creator 活用操作研修</span>
+  <h1>フォーム・レポート・ダッシュボード<br>の基本理解</h1>
+  <p class="sub">業務をアプリに変えるための基本的な考え方</p>
+  <div class="parts">
+    <div><span class="dot" style="background:#fff"></span>フォーム＝入力する</div>
+    <div><span class="dot" style="background:#5FD8C6"></span>レポート＝見る・探す</div>
+    <div><span class="dot" style="background:#B9A8F5"></span>ダッシュボード＝分析する</div>
+  </div>
+</section>
+
+<!-- ========== 1 Zoho Creatorで何ができる？ ========== -->
+<section class="slide">
+  <span class="tag">第1章　アプリの全体像</span>
+  <h2>Zoho Creatorは、業務の仕組みをアプリにするツール</h2>
+  <p class="lead">単に入力画面を作るツールではありません。業務の情報を集め、整理し、活用する仕組みを作ります。</p>
+  <div class="flow">
+    <div class="step anim d1" style="background:#fff"><div class="k">いま</div><div class="t">業務課題</div><div class="d">情報がバラバラ<br>状況が見えない</div></div>
+    <div class="arrow anim d1">→</div>
+    <div class="step anim d2 bg-form" style="border:2.5px solid var(--brand)"><div class="k">Zoho Creator</div><div class="t">アプリ化</div><div class="d">情報を集める仕組みを<br>アプリとして作る</div></div>
+    <div class="arrow anim d2">→</div>
+    <div class="step anim d3 bg-report"><div class="k">これから</div><div class="t">業務改善</div><div class="d">情報を整理・活用して<br>判断と行動が速くなる</div></div>
+  </div>
+  <div class="grid g4" style="margin-top:40px">
+    <div class="card anim d3"><div class="num">01</div><h3 style="margin-top:12px">登録する</h3><p style="font-size:26px">業務情報を入力して記録する</p></div>
+    <div class="card anim d4"><div class="num">02</div><h3 style="margin-top:12px">管理する</h3><p style="font-size:26px">登録情報を一覧・検索する</p></div>
+    <div class="card anim d5"><div class="num">03</div><h3 style="margin-top:12px">分析する</h3><p style="font-size:26px">データを集計・グラフにする</p></div>
+    <div class="card anim d6"><div class="num">04</div><h3 style="margin-top:12px">把握する</h3><p style="font-size:26px">業務の状況をひと目でつかむ</p></div>
+  </div>
+</section>
+
+<!-- ========== 2 アプリは何のために作る？ ========== -->
+<section class="slide">
+  <span class="tag">第1章　アプリの全体像</span>
+  <h2>最初に考えるのは、機能ではなく業務課題</h2>
+  <p class="lead">営業部門の例。アプリを作ること自体が目的ではなく、業務上の問題を解決することが目的です。</p>
+  <div style="display:grid;grid-template-columns:1fr 80px 1fr;gap:16px 0;align-items:stretch">
+    <div class="mini" style="font-weight:800;padding-left:8px">現状の困りごと</div><div></div><div class="mini" style="font-weight:800;padding-left:8px;color:var(--brand)">アプリ導入後</div>
+    <div class="card anim d1" style="background:#fff;padding:22px 32px"><p>案件情報が<b>Excelに分散</b>している</p></div><div class="arrow" style="display:flex;align-items:center;justify-content:center;font-size:40px;color:var(--soft)">→</div><div class="card anim d1 bg-form" style="padding:22px 32px"><p>情報を<b>一元管理</b>できる</p></div>
+    <div class="card anim d2" style="background:#fff;padding:22px 32px"><p>担当者ごとの<b>進捗がわからない</b></p></div><div class="arrow" style="display:flex;align-items:center;justify-content:center;font-size:40px;color:var(--soft)">→</div><div class="card anim d2 bg-form" style="padding:22px 32px"><p>進捗を<b>チームで共有</b>できる</p></div>
+    <div class="card anim d3" style="background:#fff;padding:22px 32px"><p>案件の<b>対応漏れ</b>が発生する／集計が手作業</p></div><div class="arrow" style="display:flex;align-items:center;justify-content:center;font-size:40px;color:var(--soft)">→</div><div class="card anim d3 bg-form" style="padding:22px 32px"><p>未対応を抽出でき、<b>集計は自動</b></p></div>
+    <div class="card anim d4" style="background:#fff;padding:22px 32px"><p>経営者が<b>売上状況を把握できない</b></p></div><div class="arrow" style="display:flex;align-items:center;justify-content:center;font-size:40px;color:var(--soft)">→</div><div class="card anim d4 bg-form" style="padding:22px 32px"><p>ダッシュボードで<b>状況を可視化</b></p></div>
+  </div>
+</section>
+
+<!-- ========== 3 アプリの基本構造 ========== -->
+<section class="slide">
+  <span class="tag">第1章　アプリの全体像</span>
+  <h2>アプリは「登録し、保存し、活用する」仕組み</h2>
+  <p class="lead">フォームに入力した情報はデータとして保存され、その<b class="hl">同じデータ</b>をレポートやダッシュボードで使います。</p>
+  <div style="display:flex;align-items:center;gap:0;margin-top:20px">
+    <div class="card anim d1 bg-form" style="width:420px;text-align:center"><span class="fn form">フォーム</span><h3 style="margin-top:16px">データを入力</h3><p>案件を1件ずつ登録</p></div>
+    <div style="flex:1;text-align:center;font-size:54px;color:var(--soft)" class="anim d2">→</div>
+    <div class="anim d2" style="display:flex;flex-direction:column;align-items:center;gap:12px"><div class="db"><span>データベース</span><small>データを保存</small></div></div>
+    <div style="flex:1;text-align:center;font-size:54px;color:var(--soft)" class="anim d3">→</div>
+    <div style="display:flex;flex-direction:column;gap:24px;width:460px">
+      <div class="card anim d3 bg-report" style="text-align:center;padding:24px"><span class="fn report">レポート</span><h3 style="margin-top:12px;margin-bottom:0">データを閲覧</h3></div>
+      <div class="card anim d4 bg-dash" style="text-align:center;padding:24px"><span class="fn dash">ダッシュボード</span><h3 style="margin-top:12px;margin-bottom:0">データを分析</h3></div>
+    </div>
+  </div>
+  <div class="point anim d5"><span class="lbl">ポイント</span><p>データベースは画面には見えませんが、アプリの<b>中心</b>。3つの機能はすべて同じデータでつながっています。</p></div>
+</section>
+
+<!-- ========== 4 3つの機能を理解する ========== -->
+<section class="slide">
+  <span class="tag">第2章　3つの機能を理解する</span>
+  <h2>基本は「入力・閲覧・分析」の3つ</h2>
+  <p class="lead">Zoho Creatorのアプリは、この3つの機能の組み合わせでできています。</p>
+  <div class="grid g3" style="flex:1">
+    <div class="card anim d1 bg-form" style="display:flex;flex-direction:column;align-items:flex-start"><span class="fn form">Form　フォーム</span><div class="big-t c-form" style="font-size:64px;font-weight:900;margin:30px 0 6px">入力する</div><p class="mini">主な目的</p><p style="font-size:34px;font-weight:800">データ収集</p></div>
+    <div class="card anim d2 bg-report" style="display:flex;flex-direction:column;align-items:flex-start"><span class="fn report">Report　レポート</span><div class="big-t c-report" style="font-size:64px;font-weight:900;margin:30px 0 6px">見る・探す</div><p class="mini">主な目的</p><p style="font-size:34px;font-weight:800">データ活用</p></div>
+    <div class="card anim d3 bg-dash" style="display:flex;flex-direction:column;align-items:flex-start"><span class="fn dash">Dashboard　ダッシュボード</span><div class="big-t c-dash" style="font-size:64px;font-weight:900;margin:30px 0 6px">分析する</div><p class="mini">主な目的</p><p style="font-size:34px;font-weight:800">意思決定</p></div>
+  </div>
+</section>
+
+<!-- ========== 5 フォームとは？ ========== -->
+<section class="slide">
+  <span class="tag">第2章　3つの機能を理解する</span>
+  <h2><span class="c-form">フォーム</span>は、業務データを登録する入口</h2>
+  <div style="display:grid;grid-template-columns:900px 1fr;gap:56px;margin-top:20px;align-items:start">
+    <div class="mock anim d1">
+      <div class="bar"><i></i><i></i><i></i><span>営業案件管理 ／ 案件登録フォーム</span></div>
+      <div style="padding:16px 0 22px">
+        <div class="field"><label>案件名<span class="req">*</span></label><div class="in">例）〇〇工場 設備更新</div></div>
+        <div class="field"><label>顧客名<span class="req">*</span></label><div class="in">A社</div></div>
+        <div class="field"><label>担当者</label><div class="in">選択してください ▾</div></div>
+        <div class="field"><label>案件金額</label><div class="in">¥ 0</div></div>
+        <div class="field"><label>受注予定日</label><div class="in">yyyy/mm/dd 📅</div></div>
+        <div class="field"><label>進捗状況</label><div class="in">新規 ▾</div></div>
+        <div style="padding:14px 30px 0"><span class="btn">送信</span></div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:26px">
+      <div class="card anim d2 bg-form"><h3 class="c-form">入力画面であり、データの設計図</h3><p>どの項目を置くかで、<b>何を管理するアプリか</b>が決まります。</p></div>
+      <div class="card anim d3"><h3>1回の送信＝1件のデータ</h3><p>送信するたびに、データベースに1行ずつ記録されていきます。</p></div>
+      <p class="mini anim d4">※ 画面は説明用のイメージです</p>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 6 フォームで何を設計する？ ========== -->
+<section class="slide">
+  <span class="tag">第2章　3つの機能を理解する</span>
+  <h2>フォーム設計は、データ設計でもある</h2>
+  <p class="lead">フォームを作る前に、次の5つを整理します。</p>
+  <div style="display:grid;grid-template-columns:1.25fr 1fr;gap:48px">
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="card anim d1" style="display:flex;gap:26px;align-items:center;padding:20px 30px"><span class="num" style="font-size:44px">1</span><p style="font-size:32px;font-weight:700">何を管理するのか</p></div>
+      <div class="card anim d2" style="display:flex;gap:26px;align-items:center;padding:20px 30px"><span class="num" style="font-size:44px">2</span><p style="font-size:32px;font-weight:700">誰が入力するのか</p></div>
+      <div class="card anim d3" style="display:flex;gap:26px;align-items:center;padding:20px 30px"><span class="num" style="font-size:44px">3</span><p style="font-size:32px;font-weight:700">どんな情報が必要なのか</p></div>
+      <div class="card anim d4" style="display:flex;gap:26px;align-items:center;padding:20px 30px"><span class="num" style="font-size:44px">4</span><p style="font-size:32px;font-weight:700">必須項目は何か</p></div>
+      <div class="card anim d5" style="display:flex;gap:26px;align-items:center;padding:20px 30px"><span class="num" style="font-size:44px">5</span><p style="font-size:32px;font-weight:700">データの種類は何か<span class="mini">（文字・数値・日付・選択肢など）</span></p></div>
+    </div>
+    <div class="card anim d4 bg-form" style="align-self:stretch;display:flex;flex-direction:column;justify-content:center">
+      <h3 class="c-form">整理せずに作ると…</h3>
+      <p>後からレポートやダッシュボードを作るときに、<b>集計に必要な項目が無い</b>、<b>入力がバラバラで集計できない</b>といった問題が起きます。</p>
+      <p style="margin-top:18px">例：金額を文字で入れると、合計が出せない</p>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 7 レポートとは？ ========== -->
+<section class="slide">
+  <span class="tag">第2章　3つの機能を理解する</span>
+  <h2><span class="c-report">レポート</span>は、データを目的に応じて表示する</h2>
+  <p class="lead">同じデータから、条件を変えて何種類でもレポートを作れます。</p>
+  <div style="display:flex;align-items:center;gap:40px">
+    <div class="anim d1"><div class="db"><span>案件データ</span><small>全件</small></div></div>
+    <div style="font-size:54px;color:var(--soft)" class="anim d1">→</div>
+    <div class="grid" style="flex:1;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="card anim d2 bg-report" style="padding:30px 32px"><p><b>全案件一覧</b></p></div>
+      <div class="card anim d2 bg-report" style="padding:30px 32px"><p><b>自分の担当案件</b><span class="mini">　担当者＝自分</span></p></div>
+      <div class="card anim d3 bg-report" style="padding:30px 32px"><p><b>受注案件一覧</b><span class="mini">　進捗＝受注</span></p></div>
+      <div class="card anim d3 bg-report" style="padding:30px 32px"><p><b>未対応案件一覧</b><span class="mini">　進捗＝新規</span></p></div>
+      <div class="card anim d4 bg-report" style="padding:30px 32px"><p><b>今月の案件一覧</b><span class="mini">　受注予定日＝今月</span></p></div>
+    </div>
+  </div>
+  <div style="margin-top:auto">
+    <p class="mini anim d5" style="font-weight:800;margin-bottom:12px">レポートは単なる一覧表ではない。できること：</p>
+    <div class="grid g4 anim d5">
+      <div class="card" style="text-align:center;padding:18px"><p style="font-weight:800">検索</p></div>
+      <div class="card" style="text-align:center;padding:18px"><p style="font-weight:800">抽出（絞り込み）</p></div>
+      <div class="card" style="text-align:center;padding:18px"><p style="font-weight:800">並べ替え</p></div>
+      <div class="card" style="text-align:center;padding:18px"><p style="font-weight:800">集計</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 8 なぜレポートは複数必要？ ========== -->
+<section class="slide">
+  <span class="tag">第2章　3つの機能を理解する</span>
+  <h2>同じデータでも、見る人によって必要な見せ方は違う</h2>
+  <p class="lead">データは一度登録すれば、利用者や目的に合わせて複数のレポートを作れます。</p>
+  <div style="display:grid;grid-template-columns:240px 120px 1fr;align-items:center">
+    <div class="anim d1"><div class="db"><span>案件データ</span><small>1つ</small></div></div>
+    <svg class="anim d1" viewBox="0 0 120 420" width="120" height="420" aria-hidden="true"><path d="M0 210 C60 210 60 60 120 60 M0 210 L120 210 M0 210 C60 210 60 360 120 360" stroke="#6C93EE" stroke-width="5" fill="none"/></svg>
+    <div style="display:flex;flex-direction:column;gap:22px">
+      <div class="card anim d2 bg-report" style="display:grid;grid-template-columns:260px 1fr;align-items:center;padding:24px 32px"><h3 style="margin:0">経営者</h3><p>全体の案件状況を見たい</p></div>
+      <div class="card anim d3 bg-report" style="display:grid;grid-template-columns:260px 1fr;align-items:center;padding:24px 32px"><h3 style="margin:0">営業責任者</h3><p>担当者別の状況を見たい</p></div>
+      <div class="card anim d4 bg-report" style="display:grid;grid-template-columns:260px 1fr;align-items:center;padding:24px 32px"><h3 style="margin:0">営業担当者</h3><p>自分の担当案件だけ見たい</p></div>
+    </div>
+  </div>
+  <div class="point anim d5"><span class="lbl">ポイント</span><p>「レポートは1つで十分」ではありません。<b>誰が・何のために見るか</b>の数だけ作ります。</p></div>
+</section>
+
+<!-- ========== 9 ダッシュボードとは？ ========== -->
+<section class="slide">
+  <span class="tag">第2章　3つの機能を理解する</span>
+  <h2><span class="c-dash">ダッシュボード</span>は、集計・可視化して状況を判断する</h2>
+  <div style="display:grid;grid-template-columns:1080px 1fr;gap:48px;margin-top:18px;flex:1">
+    <div class="mock anim d1" style="padding-bottom:22px">
+      <div class="bar"><i></i><i></i><i></i><span>営業ダッシュボード</span></div>
+      <div style="padding:22px 28px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:18px">
+        <div class="kpi"><div class="k">案件総数</div><div class="v">128<small>件</small></div></div>
+        <div class="kpi"><div class="k">受注率</div><div class="v">32<small>%</small></div></div>
+        <div class="kpi"><div class="k">今月の売上</div><div class="v">1,240<small>万円</small></div></div>
+      </div>
+      <div style="padding:22px 28px 0;display:grid;grid-template-columns:1.2fr 1fr;gap:30px">
+        <div><p class="mini" style="font-weight:800;margin-bottom:8px">月別売上</p>
+          <div class="bars"><div style="height:45%"></div><div style="height:60%"></div><div style="height:52%"></div><div style="height:78%"></div><div style="height:66%"></div><div style="height:90%"></div></div>
+          <div class="blabels"><span>6月</span><span>7月</span><span>8月</span><span>9月</span><span>10月</span><span>11月</span></div></div>
+        <div><p class="mini" style="font-weight:800;margin-bottom:8px">ステータス別件数</p>
+          <div class="stack"><div style="flex:3;background:#C9BEF6"></div><div style="flex:4;background:#9C86EC"></div><div style="flex:2;background:var(--dash)"></div><div style="flex:1;background:#3E2A99"></div></div>
+          <div class="legend"><span><i style="background:#C9BEF6"></i>新規</span><span><i style="background:#9C86EC"></i>提案中</span><span><i style="background:var(--dash)"></i>受注</span><span><i style="background:#3E2A99"></i>失注</span></div>
+          <p class="mini" style="font-weight:800;margin:22px 0 8px">担当者別実績</p>
+          <div style="display:flex;flex-direction:column;gap:8px"><div style="height:18px;width:90%;background:var(--dash);border-radius:6px"></div><div style="height:18px;width:70%;background:#9C86EC;border-radius:6px"></div><div style="height:18px;width:48%;background:#C9BEF6;border-radius:6px"></div></div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:24px">
+      <div class="card anim d2" style="background:#fff"><h3 class="c-report">レポート</h3><p>個々のデータを<b>確認する</b></p></div>
+      <div class="card anim d3 bg-dash"><h3 class="c-dash">ダッシュボード</h3><p>全体の傾向や状況を<b>把握する</b></p></div>
+      <p class="mini anim d4">※ 数値は説明用の架空のものです</p>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 10 3つの機能の違い ========== -->
+<section class="slide">
+  <span class="tag">第3章　設計の考え方</span>
+  <h2>3つの機能は、目的が違う</h2>
+  <p class="lead">違いを自分の言葉で説明できるようにしましょう。</p>
+  <table class="anim d1">
+    <tr><th style="width:18%">比較</th><th style="background:var(--form);color:#fff;font-size:28px">フォーム</th><th style="background:var(--report);color:var(--on-accent);font-size:28px">レポート</th><th style="background:var(--dash);color:#fff;font-size:28px">ダッシュボード</th></tr>
+    <tr><td class="lbl">目的</td><td>登録</td><td>閲覧・管理</td><td>分析・判断</td></tr>
+    <tr><td class="lbl">主な利用者</td><td>入力担当者</td><td>現場・管理者</td><td>経営者・管理者</td></tr>
+    <tr><td class="lbl">主な操作</td><td>入力</td><td>検索・抽出</td><td>集計・可視化</td></tr>
+    <tr><td class="lbl">考えること</td><td><b class="c-form">何を記録する？</b></td><td><b class="c-report">何を確認する？</b></td><td><b class="c-dash">何を判断する？</b></td></tr>
+  </table>
+</section>
+
+<!-- ========== 11 3つの機能のつながり ========== -->
+<section class="slide">
+  <span class="tag">第3章　設計の考え方</span>
+  <h2>3つは別々の機能ではなく、1つの仕組み</h2>
+  <p class="lead">同じデータを使って、レポートとダッシュボードの両方を作ります。</p>
+  <div style="display:grid;grid-template-columns:330px 90px 240px 120px 360px 90px 1fr;align-items:center;margin-top:10px">
+    <div class="card anim d1 bg-form" style="text-align:center"><span class="fn form">フォーム</span><p style="margin-top:12px;font-weight:700">データを登録</p></div>
+    <div style="text-align:center;font-size:50px;color:var(--soft)" class="anim d1">→</div>
+    <div class="anim d2" style="display:flex;justify-content:center"><div class="db"><span>データベース</span><small>データを保存</small></div></div>
+    <svg class="anim d2" viewBox="0 0 120 380" width="120" height="380" aria-hidden="true"><path d="M0 190 C60 190 60 70 112 70 M0 190 C60 190 60 310 112 310" stroke="#6C93EE" stroke-width="5" fill="none"/><path d="M100 60 L118 70 L100 80 Z M100 300 L118 310 L100 320 Z" fill="#6C93EE"/></svg>
+    <div style="display:flex;flex-direction:column;gap:90px">
+      <div class="card anim d3 bg-report" style="text-align:center;padding:22px"><span class="fn report">レポート</span><p style="margin-top:10px;font-weight:700">閲覧する</p></div>
+      <div class="card anim d4 bg-dash" style="text-align:center;padding:22px"><span class="fn dash">ダッシュボード</span><p style="margin-top:10px;font-weight:700">分析する</p></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:170px;text-align:center;font-size:50px;color:var(--soft)" class="anim d4"><span>→</span><span>→</span></div>
+    <div style="display:flex;flex-direction:column;gap:90px">
+      <div class="card anim d5" style="background:#fff;text-align:center;padding:30px 22px"><h3 style="margin:0">業務管理</h3><p class="mini">日々の対応・確認</p></div>
+      <div class="card anim d6" style="background:#fff;text-align:center;padding:30px 22px"><h3 style="margin:0">意思決定</h3><p class="mini">方針・打ち手を決める</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 12 アプリを作る順序 ========== -->
+<section class="slide">
+  <span class="tag">第3章　設計の考え方</span>
+  <h2>操作の順番ではなく、業務設計の順番で作る</h2>
+  <p class="lead">いきなりフォームを作り始めず、何を実現したいのかを先に決めます。</p>
+  <div class="flow steps6" style="gap:0;margin-top:20px">
+    <div class="step anim d1"><div class="num" style="font-size:46px">1</div><div class="t" style="font-size:28px;margin-top:10px">業務課題を<br>整理する</div></div>
+    <div class="arrow anim d1" style="width:44px;font-size:34px">→</div>
+    <div class="step anim d2"><div class="num" style="font-size:46px">2</div><div class="t" style="font-size:28px;margin-top:10px">必要なデータを<br>決める</div></div>
+    <div class="arrow anim d2" style="width:44px;font-size:34px">→</div>
+    <div class="step anim d3 bg-form"><div class="num" style="font-size:46px">3</div><div class="t c-form" style="font-size:28px;margin-top:10px">フォームを<br>設計する</div></div>
+    <div class="arrow anim d3" style="width:44px;font-size:34px">→</div>
+    <div class="step anim d4 bg-report"><div class="num" style="font-size:46px;color:var(--report-ink)">4</div><div class="t c-report" style="font-size:28px;margin-top:10px">レポートを<br>設計する</div></div>
+    <div class="arrow anim d4" style="width:44px;font-size:34px">→</div>
+    <div class="step anim d5 bg-dash"><div class="num" style="font-size:46px;color:var(--dash)">5</div><div class="t c-dash" style="font-size:28px;margin-top:10px">ダッシュ<br>ボードを<br>設計する</div></div>
+    <div class="arrow anim d5" style="width:44px;font-size:34px">→</div>
+    <div class="step anim d6"><div class="num" style="font-size:46px">6</div><div class="t" style="font-size:28px;margin-top:10px">テスト・<br>改善する</div></div>
+  </div>
+  <div class="point anim d6"><span class="lbl">逆算</span><p><b class="c-dash">ダッシュボードで見たい数字</b>から逆算して、<b class="c-form">フォームの入力項目</b>を考えることも重要です。<br><span class="mini">例：「担当者別の売上」を見たい → フォームに「担当者」と「金額」が必要</span></p></div>
+</section>
+
+<!-- ========== 13 営業案件管理を設計する ========== -->
+<section class="slide">
+  <span class="tag">第4章　実践と理解度確認</span>
+  <h2>業務の目的から、必要な機能を考える</h2>
+  <p class="lead">営業案件管理の場合。「何をしたいか」を先に書き、使う機能を当てはめます。</p>
+  <table class="anim d1">
+    <tr><th style="width:62%">管理したいこと</th><th>必要な機能</th></tr>
+    <tr><td>新しい案件を登録する</td><td><span class="fn form">フォーム</span></td></tr>
+    <tr><td>案件を一覧で確認する</td><td><span class="fn report">レポート</span></td></tr>
+    <tr><td>自分の案件を確認する</td><td><span class="fn report">レポート</span></td></tr>
+    <tr><td>月別売上を確認する</td><td><span class="fn dash">ダッシュボード</span></td></tr>
+    <tr><td>受注率を把握する</td><td><span class="fn dash">ダッシュボード</span></td></tr>
+    <tr><td>担当者別売上を比較する</td><td><span class="fn dash">ダッシュボード</span></td></tr>
+  </table>
+</section>
+
+<!-- ========== 14 理解度チェック ========== -->
+<section class="slide" id="quizSlide">
+  <span class="tag">第4章　実践と理解度確認</span>
+  <h2>どの機能を使えばよいか、考えてみよう</h2>
+  <p class="lead">フォーム／レポート／ダッシュボードのどれ？</p>
+  <ul class="quiz">
+    <li><span class="qn">1</span><span>新しい顧客情報を登録したい</span><span class="ans"><span class="fn form">フォーム</span></span></li>
+    <li><span class="qn">2</span><span>自分が担当している案件だけを見たい</span><span class="ans"><span class="fn report">レポート</span></span></li>
+    <li><span class="qn">3</span><span>今月の受注率を確認したい</span><span class="ans"><span class="fn dash">ダッシュボード</span></span></li>
+    <li><span class="qn">4</span><span>未対応案件を抽出したい</span><span class="ans"><span class="fn report">レポート</span></span></li>
+    <li><span class="qn">5</span><span>担当者ごとの売上を比較したい</span><span class="ans"><span class="fn dash">ダッシュボード</span></span></li>
+  </ul>
+  <button class="reveal-btn" id="revealBtn">答えを表示</button>
+</section>
+
+<!-- ========== 15 実践演習 ========== -->
+<section class="slide">
+  <span class="tag">第4章　実践と理解度確認</span>
+  <h2>自分たちの業務を、アプリに置き換えてみよう</h2>
+  <p class="lead">操作方法ではなく、業務の目的からアプリの構成を考えます。</p>
+  <div style="display:grid;grid-template-columns:1.35fr 1fr;gap:40px;flex:1">
+    <div class="grid g2" style="gap:20px">
+      <div class="card anim d1"><div class="num" style="font-size:40px">Q1</div><h3 style="margin-top:10px">何を管理したい？</h3></div>
+      <div class="card anim d2 bg-form"><div class="num" style="font-size:40px">Q2</div><h3 style="margin-top:10px">どんな情報を入力する？</h3><p class="mini">→ フォームの項目</p></div>
+      <div class="card anim d3 bg-report"><div class="num" style="font-size:40px;color:var(--report-ink)">Q3</div><h3 style="margin-top:10px">誰がどんな情報を見る？</h3><p class="mini">→ レポート</p></div>
+      <div class="card anim d4 bg-dash"><div class="num" style="font-size:40px;color:var(--dash)">Q4</div><h3 style="margin-top:10px">どんな数字を把握したい？</h3><p class="mini">→ ダッシュボード</p></div>
+    </div>
+    <div class="card anim d5" style="background:#fff;border:2px solid var(--ink);display:flex;flex-direction:column;justify-content:center;gap:22px">
+      <h3>最終成果物</h3>
+      <div style="display:flex;justify-content:space-between;align-items:center"><span class="fn form">フォーム</span><span style="font:800 48px var(--font-num)">1<small style="font-size:26px">つ</small></span></div>
+      <div style="display:flex;justify-content:space-between;align-items:center"><span class="fn report">レポート</span><span style="font:800 48px var(--font-num)">2<small style="font-size:26px">つ</small></span></div>
+      <div style="display:flex;justify-content:space-between;align-items:center"><span class="fn dash">ダッシュボード</span><span style="font:800 48px var(--font-num)">1<small style="font-size:26px">つ</small></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 16 まとめ ========== -->
+<section class="slide">
+  <span class="tag">まとめ</span>
+  <h2>よくある誤解と、正しい理解</h2>
+  <table class="anim d1" style="margin-top:14px">
+    <tr><th style="width:42%">よくある誤解</th><th>正しく理解してほしいこと</th></tr>
+    <tr><td>フォームを作ればアプリ完成</td><td>データを<b>どう活用するか</b>まで設計する</td></tr>
+    <tr><td>レポートは単なる一覧表</td><td>目的に応じたデータの<b>見せ方</b></td></tr>
+    <tr><td>ダッシュボードは飾り</td><td><b>意思決定</b>のための情報表示</td></tr>
+    <tr><td>レポートは1つあればよい</td><td>利用者や目的に応じて<b>複数作る</b></td></tr>
+    <tr><td>作成順序は操作手順で決まる</td><td><b>業務目的とデータ構造</b>から決める</td></tr>
+  </table>
+  <div class="point anim d3" style="justify-content:center"><p style="font-size:38px;font-weight:900;font-family:var(--font-head)">機能を覚える研修から、業務を設計する研修へ。</p></div>
+</section>
+
+</main>
+</div>
+
+<nav class="deck-controls" aria-label="スライド操作">
+  <button id="prev">← 前へ</button><span id="pg"></span><button id="next">次へ →</button><button id="fs">全画面</button>
+</nav>
+
+<script>
+/* ===========================================
+   スライド操作：拡大縮小・キー・スワイプ・ホイール
+   =========================================== */
+class SlidePresentation {
+  constructor(){
+    this.slides = Array.from(document.querySelectorAll('.slide'));
+    this.stage = document.getElementById('deckStage');
+    this.current = 0; this.lock = false;
+    this.slides.forEach((s,i)=>{ if(!s.classList.contains('cover')) s.setAttribute('data-no',(i+1)+' / '+this.slides.length); });
+    const fit = ()=>{
+      const f = Math.min(innerWidth/1920, innerHeight/1080);
+      this.stage.style.transform = `translate(${(innerWidth-1920*f)/2}px, ${(innerHeight-1080*f)/2}px) scale(${f})`;
+    };
+    fit(); addEventListener('resize', fit);
+    document.addEventListener('keydown', e=>{
+      if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(e.key)){ e.preventDefault(); this.go(this.current+1); }
+      else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)){ e.preventDefault(); this.go(this.current-1); }
+      else if(e.key==='Home') this.go(0);
+      else if(e.key==='End') this.go(this.slides.length-1);
+      else if(e.key==='f'||e.key==='F') this.fs();
+    });
+    let sx=null;
+    document.addEventListener('touchstart', e=>{ sx=e.touches[0].clientX; }, {passive:true});
+    document.addEventListener('touchend', e=>{ if(sx===null) return; const dx=e.changedTouches[0].clientX-sx; if(Math.abs(dx)>50) this.go(this.current+(dx<0?1:-1)); sx=null; });
+    addEventListener('wheel', e=>{ if(this.lock||Math.abs(e.deltaY)<30) return; this.lock=true; setTimeout(()=>this.lock=false,700); this.go(this.current+(e.deltaY>0?1:-1)); }, {passive:true});
+    document.getElementById('prev').onclick=()=>this.go(this.current-1);
+    document.getElementById('next').onclick=()=>this.go(this.current+1);
+    document.getElementById('fs').onclick=()=>this.fs();
+    const h = parseInt((location.hash||'').slice(1),10);
+    this.go(isNaN(h)?0:h-1);
+  }
+  fs(){ if(!document.fullscreenElement) document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
+  go(i){
+    this.current = Math.max(0, Math.min(this.slides.length-1, i));
+    this.slides.forEach((s,j)=>{ s.classList.toggle('active', j===this.current); s.classList.toggle('visible', j===this.current); });
+    document.getElementById('pg').textContent = (this.current+1)+' / '+this.slides.length;
+    document.getElementById('progress').style.width = ((this.current+1)/this.slides.length*100)+'%';
+    try{ history.replaceState(null,'','#'+(this.current+1)); }catch(e){}
+  }
+}
+new SlidePresentation();
+
+/* 理解度チェック：答えの表示・非表示 */
+document.getElementById('revealBtn').addEventListener('click', e=>{
+  e.stopPropagation();
+  const q = document.getElementById('quizSlide');
+  q.classList.toggle('show-ans');
+  e.target.textContent = q.classList.contains('show-ans') ? '答えを隠す' : '答えを表示';
+});
+</script>
+</body>
+</html>

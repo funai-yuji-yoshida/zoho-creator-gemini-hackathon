@@ -352,6 +352,19 @@ AIと一緒に仕事のやり方を変えてみましょう。**
 
 ---
 
+# 📚 研修スライド
+
+ブラウザで開いて、そのまま投影・閲覧できます（矢印キーでページ送り）。
+
+| スライド | 内容 |
+|---|---|
+| [フォーム・レポート・ダッシュボードの基本理解](slides/creator-basics.html) | 3つの機能の役割と関係、アプリを設計する順序 |
+| [フォーム・レポート・ダッシュボード 違いと作り方](slides/howto.html) | 3つの違いと、Zoho Creatorでの作り方の手順 |
+| [Zoho Creator レポート完全ガイド](slides/report-guide.html) | 8種類のレポートの特徴と使い分け |
+| [AIと壁打ちしてレポート・ダッシュボードを設計する](slides/ai-kabeuchi.html) | AIを使う際の注意点と、壁打ちのコツ・プロンプト例 |
+
+---
+
 **Hackathon Package Ver.2**
 
 Gemini × Zoho Creator  

@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI壁打ち研修スライド</title>
+<!-- フォント：見出し Zen Kaku Gothic New／本文 Noto Sans JP／数字 Outfit -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Zen+Kaku+Gothic+New:wght@700;900&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* ===========================================
+   テーマ（色・フォント）
+   ここを変えると全体の見た目が変わります
+   =========================================== */
+:root{
+  /* 配色表（トンマナ）に準拠 */
+  --ink:#0F172A; --sub:#6F747F; --line:#DCE3F2; --paper:#FFFFFF; --card:#F0F4FE; --soft:#6C93EE; --on-accent:#141414;
+  --brand:#1557E6; --brand-2:#E8EEFD; --accent:#00A896; --accent-2:#E3F6F3;
+  --ng:#0F172A; --ng-2:#FFFFFF; --ok:#0B6B5E; --ok-2:#E3F6F3; --warn:#1557E6; --warn-2:#E8EEFD;
+  /* フォント */
+  --font-body:"Noto Sans JP",sans-serif;
+  --font-head:"Zen Kaku Gothic New","Noto Sans JP",sans-serif;
+  --font-num:"Outfit","Noto Sans JP",sans-serif;
+  /* 固定ステージの外側の色 */
+  --stage-bg:#0F172A; --slide-bg:#FFFFFF;
+  /* アニメーション */
+  --ease-out-expo:cubic-bezier(0.16,1,0.3,1);
+  --dur:0.7s;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+
+/* ===========================================
+   固定16:9ステージの基本スタイル（viewport-base.css 全文）
+   =========================================== */
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   Include this ENTIRE file in every presentation.
+   Slides are authored at 1920×1080 and scaled as a whole.
+   =========================================== */
+
+/* 1. Lock the browser viewport */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 2. Full-window deck viewport */
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 3. Fixed 16:9 design canvas.
+   JavaScript sets transform: translate(...) scale(...). */
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+
+/* 4. Slides stack inside the fixed stage.
+   Content must be laid out at 1920×1080, not reflowed per device. */
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+
+/* 5. Keep media inside authored slide bounds */
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+/* 6. Presentation chrome stays outside the slide design system */
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+
+/* 7. Print one fixed-size slide per page */
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+
+    .deck-controls {
+        display: none !important;
+    }
+}
+
+/* 8. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+
+
+/* ===========================================
+   スライドの基本レイアウト（1920×1080で設計）
+   表示の切り替えは visibility / opacity で行い、display は常に flex
+   =========================================== */
+body{font-family:var(--font-body);color:var(--ink)}
+.slide{display:flex;flex-direction:column;padding:60px 96px 66px;transition:opacity .35s ease}
+h1,h2,.card h3,.step .t{font-family:var(--font-head)}
+h1{font-size:72px;font-weight:900;line-height:1.3}
+h2{font-size:51px;font-weight:900;line-height:1.35;margin-bottom:9px}
+.lead{font-size:28.5px;color:var(--sub);line-height:1.65;margin-bottom:24px}
+p,li{font-size:28.5px;line-height:1.65}
+/* ページ番号（表紙・扉以外） */
+.slide::after{content:attr(data-no);position:absolute;right:48px;bottom:33px;font:600 19.5px var(--font-num);color:var(--sub)}
+/* 本文スライド左上のアクセント線（パート①は青、パート②は青緑） */
+.slide:not(.cover):not(.divider)::before{content:"";position:absolute;left:0;top:0;width:12px;height:180px;background:var(--brand)}
+.slide:has(.tag.p2)::before{background:var(--accent)}
+
+/* ===========================================
+   各パーツのデザイン（カード・表・プロンプト等）
+   =========================================== */
+.tag{display:inline-block;font-size:21px;font-weight:700;letter-spacing:.08em;color:var(--brand);background:var(--brand-2);padding:7.5px 18px;border-radius:1498.5px;margin-bottom:21px;align-self:flex-start}
+.tag.p2{color:var(--on-accent);background:var(--accent)}
+h1{font-size:72px;font-weight:900;line-height:1.3}
+h2{font-size:51px;font-weight:900;line-height:1.35;margin-bottom:9px}
+.lead{font-size:28.5px;color:var(--sub);line-height:1.65;margin-bottom:24px}
+p,li{font-size:28.5px;line-height:1.65}
+b.hl{background:linear-gradient(transparent 60%,#C9D8FB 60%)}
+.grid{display:grid;gap:21px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}
+.card{border:1.5px solid var(--line);border-radius:21px;padding:24px 30px;background:var(--card)}
+.card h3{font-size:31.5px;font-weight:800;margin-bottom:9px}
+.card p,.card li{font-size:26.3px}
+.card ul{padding-left:1.2em}
+.num{font:800 48px var(--font-num);color:var(--brand);line-height:1}
+.num.p2{display:inline-flex;align-items:center;justify-content:center;width:66px;height:66px;border-radius:15px;background:var(--accent);color:var(--on-accent);font-size:36px}
+.ng{background:var(--ng-2);border-color:#DCE3F2}.ng h3{color:var(--ng)}
+.ok{background:var(--ok-2);border-color:#A8E0D7}.ok h3{color:var(--ok)}
+.warn{background:var(--warn-2);border-color:#C9D8FB;border-left:9px solid var(--brand)}.warn h3{color:var(--warn)}
+.blue{background:var(--brand-2);border-color:#C9D8FB}
+.note{font-size:19.5px;color:var(--sub);margin-top:auto;padding-top:12px}
+/* cover */
+.cover{background:var(--brand);color:#fff;justify-content:center}
+.cover .tag{background:rgba(255,255,255,.16);color:#fff}
+.cover .sub{font-size:33px;opacity:.9;margin-top:27px;line-height:1.7}
+.cover .parts{display:flex;gap:24px;margin-top:60px}
+.cover .parts div{background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.25);border-radius:18px;padding:24px 33px;font-size:30px;font-weight:700}
+.divider{background:var(--ink);color:#fff;justify-content:center}
+.divider .big{font:800 180px var(--font-num);color:var(--accent);line-height:1}
+.divider h1{margin-top:15px}
+.divider .sub{font-size:33px;opacity:.8;margin-top:24px}
+.divider.p1 .big{color:var(--soft)}
+/* flow */
+.flow{display:flex;align-items:stretch;gap:0}
+.flow .step{flex:1;border-radius:21px;padding:24px;text-align:center;position:relative}
+.flow .arrow{width:69px;display:flex;align-items:center;justify-content:center;font-size:45px;color:var(--soft)}
+.step .k{font-size:21px;font-weight:700;color:var(--sub);margin-bottom:9px}
+.step .t{font-size:31.5px;font-weight:900}
+.step .d{font-size:24.8px;color:var(--sub);margin-top:9px;line-height:1.6}
+.done{background:var(--card);opacity:.7}
+.now{background:var(--brand-2);outline:4.5px solid var(--brand)}
+/* table */
+table{border-collapse:collapse;width:100%;font-size:26.3px}
+th,td{border-bottom:1.5px solid var(--line);padding:12px 18px;text-align:left;vertical-align:top;line-height:1.55}
+th{background:var(--card);font-weight:800;font-size:22.5px;color:var(--sub)}
+td.lbl{font-weight:800;white-space:nowrap}
+/* prompt */
+.prompt{background:var(--ink);color:#FFFFFF;border-radius:21px;padding:24px 33px;font-size:25.5px;line-height:1.7;white-space:pre-wrap;position:relative;font-family:"Noto Sans JP",sans-serif}
+.prompt .v{color:#5FD8C6}
+.prompt .c{color:#A3AAB6}
+.copy{position:absolute;top:18px;right:18px;background:#1E293B;color:#fff;border:0;border-radius:12px;padding:9px 18px;font-size:19.5px;cursor:pointer;font-family:inherit}
+.copy:hover{background:var(--brand)}
+/* checklist */
+.check li{list-style:none;display:flex;gap:21px;align-items:flex-start;padding:12px 21px;border:1.5px solid var(--line);border-radius:15px;margin-bottom:12px;cursor:pointer;font-size:27px;user-select:none}
+.check li .box{flex:0 0 36px;height:36px;border:3px solid #b5bfcb;border-radius:9px;margin-top:4.5px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:24px}
+.check li.on{background:var(--ok-2);border-color:#bfe5d1}
+.check li.on .box{background:var(--ok);border-color:var(--ok)}
+.check li.on .box::after{content:"✓"}
+.counter{font:800 27px var(--font-num);color:var(--ok)}
+.pill{display:inline-block;font-size:19.5px;font-weight:700;padding:4.5px 15px;border-radius:1498.5px;margin-right:9px}
+.pill.ng{background:var(--ink);color:#fff}.pill.ok{background:var(--ok);color:#fff}.pill.warn{background:var(--warn);color:#fff}
+/* chat */
+.chat{display:flex;flex-direction:column;gap:15px}
+.bubble{border-radius:21px;padding:12px 21px;font-size:24px;line-height:1.55;max-width:88%}
+.bubble.me{background:var(--brand);color:#fff;align-self:flex-end;border-bottom-right-radius:6px}
+.bubble.ai{background:#FFFFFF;border:1.5px solid var(--line);align-self:flex-start;border-bottom-left-radius:6px}
+
+/* ===========================================
+   表紙・扉の背景（幾何学模様で奥行きを出す）
+   =========================================== */
+.cover{background:
+  radial-gradient(circle at 88% 18%, rgba(108,147,238,.55) 0 220px, transparent 221px),
+  radial-gradient(circle at 96% 78%, rgba(0,168,150,.9) 0 140px, transparent 141px),
+  radial-gradient(circle at 78% 92%, rgba(255,255,255,.10) 0 300px, transparent 301px),
+  var(--brand)}
+.cover h1{font-size:84px}
+.divider{background:
+  linear-gradient(rgba(255,255,255,.04) 2px, transparent 2px) 0 0/80px 80px,
+  linear-gradient(90deg, rgba(255,255,255,.04) 2px, transparent 2px) 0 0/80px 80px,
+  var(--ink)}
+.divider .big{font-family:var(--font-num);font-size:240px}
+
+/* ===========================================
+   表示アニメーション
+   表示中スライド（.visible）の直下要素を順に浮かび上がらせる
+   =========================================== */
+.slide > *{opacity:0;transform:translateY(28px);transition:opacity var(--dur) var(--ease-out-expo),transform var(--dur) var(--ease-out-expo)}
+.slide.visible > *{opacity:1;transform:none}
+.slide.visible > *:nth-child(1){transition-delay:.05s}
+.slide.visible > *:nth-child(2){transition-delay:.12s}
+.slide.visible > *:nth-child(3){transition-delay:.19s}
+.slide.visible > *:nth-child(4){transition-delay:.26s}
+.slide.visible > *:nth-child(5){transition-delay:.33s}
+.slide.visible > *:nth-child(6){transition-delay:.40s}
+/* カード・ステップは1枚ずつ少し遅れて出す */
+.grid > *, .flow > .step{opacity:0;transform:translateY(18px);transition:opacity .6s var(--ease-out-expo),transform .6s var(--ease-out-expo)}
+.slide.visible .grid > *, .slide.visible .flow > .step{opacity:1;transform:none}
+.slide.visible .grid > *:nth-child(2), .slide.visible .flow > .step:nth-child(3){transition-delay:.30s}
+.slide.visible .grid > *:nth-child(3), .slide.visible .flow > .step:nth-child(5){transition-delay:.40s}
+.slide.visible .grid > *:nth-child(4), .slide.visible .flow > .step:nth-child(7){transition-delay:.50s}
+.slide.visible .grid > *:nth-child(5){transition-delay:.60s}
+.slide.visible .grid > *:nth-child(6){transition-delay:.70s}
+.slide.visible .grid > *:nth-child(1), .slide.visible .flow > .step:nth-child(1){transition-delay:.20s}
+/* 扉の大きな数字はゆっくり拡大 */
+.divider .big{transform:scale(.85)}
+.slide.visible.divider .big{transform:none;transition:transform 1.2s var(--ease-out-expo)}
+@media (prefers-reduced-motion: reduce){
+  .slide > *, .grid > *, .flow > .step{transform:none!important}
+}
+
+/* ===========================================
+   スライド外の操作パーツ（ページ送り・進捗・編集）
+   =========================================== */
+#progress{position:fixed;left:0;top:0;height:4px;background:var(--accent);transition:width .25s;z-index:1001}
+.deck-controls{display:flex;align-items:center;gap:14px;color:#cfd6df;font:600 14px var(--font-num);opacity:0;transition:opacity .2s}
+body:hover .deck-controls{opacity:1}
+.deck-controls button{background:#1E293B;color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer;font-size:14px;font-family:var(--font-body)}
+.deck-controls button:hover{background:var(--brand)}
+/* 編集モード：左上にカーソルを置くか E キーで切り替え */
+.edit-hotzone{position:fixed;top:0;left:0;width:80px;height:80px;z-index:10000;cursor:pointer}
+.edit-toggle{position:fixed;top:14px;left:14px;z-index:10001;background:#1E293B;color:#fff;border:0;border-radius:10px;padding:8px 14px;font:600 14px var(--font-body);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .3s ease}
+.edit-toggle.show,.edit-toggle.active{opacity:1;pointer-events:auto}
+.edit-toggle.active{background:var(--accent);color:var(--on-accent)}
+body.editing [contenteditable="true"]{outline:2px dashed rgba(21,87,230,.45);outline-offset:4px;cursor:text}
+body.editing [contenteditable="true"]:focus{outline:3px solid var(--brand)}
+#toast{position:fixed;left:50%;top:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:10px;font:500 14px var(--font-body);opacity:0;transition:opacity .3s;z-index:10002;pointer-events:none}
+#toast.show{opacity:1}
+
+/* ===========================================
+   印刷（1枚1ページ・アニメーションなしの最終状態）
+   =========================================== */
+@media print{
+  .slide > *, .grid > *, .flow > .step, .divider .big{opacity:1!important;transform:none!important}
+  .slide{display:flex!important}
+  #progress,.copy,.edit-hotzone,.edit-toggle,#toast{display:none!important}
+  @page{size:1920px 1080px;margin:0}
+}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div class="edit-hotzone" aria-hidden="true"></div>
+<button class="edit-toggle" id="editToggle" title="編集モード（E）">✏️ 編集</button>
+<div id="toast" role="status"></div>
+<div class="deck-viewport">
+<main class="deck-stage" id="deckStage">
+<!-- 1 表紙 -->
+<section class="slide cover">
+  <span class="tag">Zoho Creator 活用操作研修</span>
+  <h1>AIと壁打ちして<br>レポート・ダッシュボードを設計する</h1>
+  <p class="sub">「何を見たいのか」「何を測りたいのか」を、AIを相談相手にして言葉にします。</p>
+  <div class="parts"><div>① AIを使う際の注意点</div><div>② AIとの壁打ちのコツ</div></div>
+</section>
+
+<!-- 2 今日の位置づけ -->
+<section class="slide">
+  <span class="tag">今日の位置づけ</span>
+  <h2>フォームはできた。次は「何を見るか」を決める</h2>
+  <p class="lead">レポートとダッシュボードの項目選びは正解が1つではありません。<br>アイデアが出ないときは、AIに<b class="hl">案を広げてもらい、人が絞って決めます</b>。</p>
+  <div class="flow">
+    <div class="step done"><div class="k">STEP 1</div><div class="t">フォーム</div><div class="d">何を入力・記録するか<br>＝データの入口</div></div>
+    <div class="arrow">→</div>
+    <div class="step now"><div class="k">STEP 2</div><div class="t">レポート</div><div class="d">何を見たいのか<br>何を計測したいのか</div></div>
+    <div class="arrow">→</div>
+    <div class="step now"><div class="k">STEP 3</div><div class="t">ダッシュボード</div><div class="d">どの指標を一画面に並べるか<br>議論して選定する</div></div>
+  </div>
+  <div class="grid g3" style="margin-top:27px">
+    <div class="card blue"><h3>AIの役割</h3><p>アイデアを広げる<br>質問して考えを引き出す</p></div>
+    <div class="card blue"><h3>人の役割</h3><p>現場に合うかを判断し<br>絞り込んで決める</p></div>
+    <div class="card blue"><h3>チームの役割</h3><p>案を持ち寄って議論し<br>最終の項目を選定する</p></div>
+  </div>
+</section>
+
+<!-- 3 Part1 扉 -->
+<section class="slide divider p1">
+  <div class="big">01</div>
+  <h1>AIを使う際の注意点</h1>
+  <p class="sub">無料版を使う前提で、最低限のセキュリティを押さえます。</p>
+</section>
+
+<!-- 4 3原則 -->
+<section class="slide">
+  <span class="tag">まず覚える3原則</span>
+  <h2>入れない・鵜呑みにしない・任せきらない</h2>
+  <p class="lead">生成AIは便利ですが、使い方を誤ると情報漏えい・誤情報・権利侵害につながります。</p>
+  <div class="grid g3">
+    <div class="card"><div class="num">1</div><h3 style="margin-top:18px">入れない</h3><p>機密情報・個人情報は入力しない。<br>入力内容はAI提供元のサーバーに送られます。</p></div>
+    <div class="card"><div class="num">2</div><h3 style="margin-top:18px">鵜呑みにしない</h3><p>出力は必ず人が確かめる。<br>AIはもっともらしい間違いを言うことがあります。</p></div>
+    <div class="card"><div class="num">3</div><h3 style="margin-top:18px">任せきらない</h3><p>最終判断と責任は人が持つ。<br>AIは「下書き係」「相談相手」として使います。</p></div>
+  </div>
+  <p class="note">参考：AX教育ユニット ナレッジ「AIを安全に使うコツ」（2026-11-15）</p>
+</section>
+
+<!-- 5 無料版の前提 -->
+<section class="slide">
+  <span class="tag">無料版を使う前に</span>
+  <h2>無料版は「入力が学習に使われうる」前提で使う</h2>
+  <p class="lead">本来は会社が契約・許可したサービスを使うのが基本です。<br>今日は無料版で練習するため、次の違いを理解したうえで使います。</p>
+  <table>
+    <tr><th style="width:24%">観点</th><th>無料版（個人アカウント）</th><th>会社契約版（法人向けプラン）</th></tr>
+    <tr><td class="lbl">入力データの学習利用</td><td>多くのサービスで<b class="hl">初期設定は学習に使われうる</b><br>→ 自分で設定をオフにする必要あり</td><td>契約で学習に使わないことが定められているのが一般的</td></tr>
+    <tr><td class="lbl">管理</td><td>本人まかせ（会社から見えない）</td><td>会社が利用者・設定・ログを管理できる</td></tr>
+    <tr><td class="lbl">入れてよい情報</td><td><b>公開情報・一般論・架空データだけ</b></td><td>社内ルールで定めた範囲</td></tr>
+  </table>
+  <div class="card warn" style="margin-top:21px;padding:24px 33px"><p><b>迷ったら入れない。</b>判断基準は「この画面を社外の人に見られても困らないか」。</p></div>
+</section>
+
+<!-- 6 学習オフ設定 -->
+<section class="slide">
+  <span class="tag">使う前の設定</span>
+  <h2>「学習に使わない」設定をオンにしてから始める</h2>
+  <p class="lead">設定をオフにしても「入れてよい情報だけを入れる」原則は変わりません。設定は“保険”です。</p>
+  <div class="grid g3">
+    <div class="card"><h3>ChatGPT</h3><p>設定 → データコントロール →<br>「すべての人のためにモデルを改善する」を<b>オフ</b></p><p style="margin-top:15px;font-size:22.5px;color:var(--sub)">履歴を残さない「一時チャット」も使える</p></div>
+    <div class="card"><h3>Gemini</h3><p>アクティビティ（Geminiアプリ アクティビティ）を<b>オフ</b></p><p style="margin-top:15px;font-size:22.5px;color:var(--sub)">オンのままだと会話が人の確認・改善に使われることがある</p></div>
+    <div class="card"><h3>Claude</h3><p>設定 → プライバシー →<br>「Claudeの改善に協力する」を<b>オフ</b></p><p style="margin-top:15px;font-size:22.5px;color:var(--sub)">シークレット（インコグニート）チャットも使える</p></div>
+  </div>
+  <p class="note">※ メニュー名・場所は各サービスの更新で変わります。研修前に講師が最新画面を確認してください（2026年11月時点の目安）。</p>
+</section>
+
+<!-- 7 判定表 -->
+<section class="slide">
+  <span class="tag">入力してよい情報</span>
+  <h2>入れない／加工して入れる／入れてよい</h2>
+  <div class="grid g3" style="margin-top:21px">
+    <div class="card ng"><h3>✕ 入れない</h3><ul><li>顧客名・担当者名・連絡先</li><li>個人情報（氏名・住所・生年月日など）</li><li>パスワード・APIキー</li><li>未公開の決算・見積・契約内容</li><li>社外秘の資料</li></ul></div>
+    <div class="card warn"><h3>△ 加工して入れる</h3><ul><li>社名は「A社」に置き換える</li><li>金額は概数にする</li><li>人名は役職に置き換える（議事録など）</li></ul></div>
+    <div class="card ok"><h3>○ 入れてよい</h3><ul><li>公開済みの情報</li><li>一般的な知識の質問</li><li>自分で書いた文章の推敲（機密なし）</li><li>架空のデータ</li></ul></div>
+  </div>
+  <div class="card blue" style="margin-top:21px;padding:24px 33px">
+    <p><b>今日の研修では：</b>フォームの<b class="hl">項目名（フィールド名）や業務の説明</b>は入れてOK。<b class="hl">登録済みのレコード（実データ）やCSV</b>は入れない。</p>
+  </div>
+</section>
+
+<!-- 8 Before/After -->
+<section class="slide">
+  <span class="tag">研修での入力例</span>
+  <h2>同じ相談も「書き方」で安全にできる</h2>
+  <div class="grid g2" style="margin-top:24px">
+    <div class="card ng"><h3>✕ こう書かない</h3>
+      <p style="font-size:24px;background:var(--card);border-radius:15px;padding:21px;line-height:1.75">株式会社〇〇工業の田中部長向けに、Zohoに入っている受注データ（下に貼ります）からレポートを考えて。<br><span style="color:var(--ng)">受注日,顧客名,担当,金額<br>11/2,△△製作所,山田,1,284,000 …</span></p>
+      <ul style="margin-top:15px"><li>実在の社名・人名</li><li>実データ（レコード）を貼り付け</li></ul>
+    </div>
+    <div class="card ok"><h3>○ こう書く</h3>
+      <p style="font-size:24px;background:#fff;border-radius:15px;padding:21px;line-height:1.75">製造業の営業部門で、受注管理アプリを作っています。フォームの項目は「受注日・顧客区分・担当者・商品カテゴリ・金額・ステータス」です。部長が週1回見るレポートの案を出してください。</p>
+      <ul style="margin-top:15px"><li>業種・部門の一般的な説明</li><li>項目名だけを渡す（中身は渡さない）</li><li>具体例が必要なら架空データを使う</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 9 出力・権利・資料 -->
+<section class="slide">
+  <span class="tag">入れる以外の注意点</span>
+  <h2>出力を確かめ、最後は人が判断する</h2>
+  <div class="grid g2" style="margin-top:18px">
+    <div class="card"><h3>出力を鵜呑みにしない</h3><ul><li>数値・日付・固有名詞・最新情報は間違えやすい</li><li>自信のある口調＝正しい、ではない</li><li><b>Zohoの機能説明も要注意</b>：AIが言う機能・メニューが実在しないことがある → 実際の画面で確認</li></ul></div>
+    <div class="card"><h3>最後は人が判断する</h3><ul><li>AIは「下書き係」「相談相手」</li><li>項目を決めるのは現場を知る自分たち</li><li>ヒヤリとしたことはチームで共有する</li></ul></div>
+    <div class="card"><h3>権利を侵害しない</h3><ul><li>他人の資料をそのまま貼って加工しない</li><li>他社のロゴ・人物写真に似せない</li></ul></div>
+    <div class="card"><h3>AIに渡す資料にも注意</h3><ul><li>出どころ不明のファイル・ページを読ませない</li><li>送信・削除などの操作は実行前に人が確認</li></ul></div>
+  </div>
+  <p class="note">※ 社内にAI利用ガイドラインがある場合は、そちらが優先です。</p>
+</section>
+
+<!-- 10 チェックリスト -->
+<section class="slide">
+  <span class="tag">使う前のチェックリスト</span>
+  <div style="display:flex;justify-content:space-between;align-items:baseline"><h2>ひとつずつ確認してから使う</h2><span class="counter" id="cnt">0 / 7 確認済み</span></div>
+  <ul class="check" id="checklist" style="margin-top:18px">
+    <li><span class="box"></span>会社が認めたAIツールを使っている（今日は無料版：学習オフ設定を確認した）</li>
+    <li><span class="box"></span>顧客情報・個人情報・機密情報を入力していない（または架空の名前・数値に置き換えた）</li>
+    <li><span class="box"></span>パスワードやAPIキーを貼り付けていない</li>
+    <li><span class="box"></span>数値・固有名詞・出典を一次情報で確かめた</li>
+    <li><span class="box"></span>既存の作品や他社のロゴ・人物に似せていない</li>
+    <li><span class="box"></span>送信・削除・支払いなどの操作は、自分で確認してから実行する</li>
+    <li><span class="box"></span>最終的な内容に自分が責任を持てる</li>
+  </ul>
+</section>
+
+<!-- 11 Part2 扉 -->
+<section class="slide divider">
+  <div class="big">02</div>
+  <h1>AIとの壁打ちのコツ</h1>
+  <p class="sub">答えをもらうのではなく、考えを引き出してもらう。</p>
+</section>
+
+<!-- 12 壁打ちとは -->
+<section class="slide">
+  <span class="tag p2">壁打ちとは</span>
+  <h2>AIに「正解」ではなく「材料」を出してもらう</h2>
+  <p class="lead">白紙から考えるより、たたき台を見て「これは要る・要らない」と判断するほうがずっと楽です。</p>
+  <div class="flow">
+    <div class="step" style="background:var(--accent-2)"><div class="k">AIの仕事</div><div class="t">① 広げる</div><div class="d">質問で目的を整理し<br>項目案をたくさん出す</div></div>
+    <div class="arrow">→</div>
+    <div class="step" style="background:var(--brand-2)"><div class="k">自分の仕事</div><div class="t">② 絞る</div><div class="d">現場で本当に使うか<br>判断して優先順位をつける</div></div>
+    <div class="arrow">→</div>
+    <div class="step" style="background:var(--ok-2)"><div class="k">チームの仕事</div><div class="t">③ 決める</div><div class="d">案を持ち寄って議論し<br>レポート・ダッシュボードを選定</div></div>
+  </div>
+  <div class="card warn" style="margin-top:27px"><p>AIの答えをそのまま採用するのはNG。<b>「なぜこの項目が必要か」を自分の言葉で説明できるもの</b>だけを残します。</p></div>
+</section>
+
+<!-- 13 6つのコツ -->
+<section class="slide">
+  <span class="tag p2">壁打ちの6つのコツ</span>
+  <h2>うまくいく壁打ちには型がある</h2>
+  <div class="grid g3" style="margin-top:21px">
+    <div class="card"><div class="num p2">1</div><h3 style="margin-top:15px">前提を渡す</h3><p>業種・部門・フォーム項目・誰が見るか。前提が薄いと一般論しか返ってこない。</p></div>
+    <div class="card"><div class="num p2">2</div><h3 style="margin-top:15px">役割を与える</h3><p>「業務改善コンサルタントとして」など、視点を指定する。</p></div>
+    <div class="card"><div class="num p2">3</div><h3 style="margin-top:15px">先に質問させる</h3><p>「提案の前に、必要な情報を質問して」。考えが整理される。</p></div>
+    <div class="card"><div class="num p2">4</div><h3 style="margin-top:15px">複数案を出させる</h3><p>「3案、メリット・デメリット付きで」。比べると選びやすい。</p></div>
+    <div class="card"><div class="num p2">5</div><h3 style="margin-top:15px">突っ込む</h3><p>「その数字で何を判断する？」と問い返し、不要な項目を削る。</p></div>
+    <div class="card"><div class="num p2">6</div><h3 style="margin-top:15px">形を指定する</h3><p>「表で」「優先度順に」。そのままチームで議論できる形にする。</p></div>
+  </div>
+</section>
+
+<!-- 14 考え方：誰が・いつ・何を判断 -->
+<section class="slide">
+  <span class="tag p2">考えるための軸</span>
+  <h2>「誰が・いつ・何を判断するために」見るのか</h2>
+  <p class="lead">レポートの項目は、この3つが決まると自然に決まります。AIとの壁打ちもここから始めます。</p>
+  <table>
+    <tr><th style="width:16%">軸</th><th style="width:38%">問い</th><th>例（受注管理アプリの場合）</th></tr>
+    <tr><td class="lbl">誰が</td><td>見る人は誰か（役職・立場）</td><td>営業部長／営業担当／事務担当</td></tr>
+    <tr><td class="lbl">いつ</td><td>どのタイミングで見るか</td><td>毎朝・週次会議・月末締め</td></tr>
+    <tr><td class="lbl">何を判断</td><td>見て何を決める・動くのか</td><td>遅れている案件に声をかける／目標との差を埋める手を打つ</td></tr>
+    <tr><td class="lbl">→ 計測する</td><td>判断に必要な数字・状態は何か</td><td>担当者別の受注金額、ステータス別件数、前月比</td></tr>
+  </table>
+  <div class="grid g2" style="margin-top:21px">
+    <div class="card blue" style="padding:21px 30px"><p><b>レポート</b>＝ 詳しく見る・探す・確認する（一覧、集計、グラフ）</p></div>
+    <div class="card blue" style="padding:21px 30px"><p><b>ダッシュボード</b>＝ 一目で状況をつかむ（重要指標だけを1画面に）</p></div>
+  </div>
+</section>
+
+<!-- 15 Step1 プロンプト -->
+<section class="slide">
+  <span class="tag p2">STEP 1　目的を整理する</span>
+  <h2>まずAIに「質問してもらう」</h2>
+  <p class="lead" style="margin-bottom:24px">いきなり答えを求めず、目的を言葉にするところから始めます。<span style="color:#5FD8C6;background:var(--ink);font-weight:700;padding:0 9px;border-radius:6px">色付き</span>の部分を自分の業務に書き換えます。</p>
+  <div class="prompt"><button class="copy">コピー</button>あなたは業務改善コンサルタントです。
+私はZoho Creatorで<span class="v">【受注管理】</span>アプリを作っています。
+業種・部門：<span class="v">【製造業の営業部門（10名）】</span>
+フォームの項目：<span class="v">【受注日、顧客区分、担当者、商品カテゴリ、金額、ステータス】</span>
+
+これから「レポートで何を見たいのか・何を計測したいのか」を整理したいです。
+提案をする前に、目的を明確にするための質問を3つずつ、合計3回まで私にしてください。
+質問は「誰が・いつ・何を判断するために見るのか」が分かるようにしてください。
+<span class="c">※ 実在の社名・人名・実データは入力しないこと</span></div>
+</section>
+
+<!-- 16 Step2 レポート -->
+<section class="slide">
+  <span class="tag p2">STEP 2　レポート項目を出す</span>
+  <h2>答えた内容をもとに、表で案を出してもらう</h2>
+  <p class="lead" style="margin-bottom:24px">STEP 1の質問に答えたあと、続けて入力します。</p>
+  <div class="prompt"><button class="copy">コピー</button>ここまでの回答をもとに、作るべきレポートの案を5〜8個出してください。
+次の列の表にしてください。
+｜見る人｜タイミング｜見たいこと・判断すること｜計測する指標｜使うフォーム項目｜集計方法（件数・合計・平均など）｜見せ方（一覧・集計表・グラフ）｜
+
+さらに、
+・今のフォーム項目では足りず、追加したほうがよい項目があれば挙げてください。
+・優先度（高・中・低）と、その理由を添えてください。</div>
+  <div class="card blue" style="margin-top:24px;padding:18px 30px"><p style="font-size:24px">「足りない項目」が出たら収穫です。フォームに戻って追加するか、チームで検討します。</p></div>
+</section>
+
+<!-- 17 Step3 ダッシュボード -->
+<section class="slide">
+  <span class="tag p2">STEP 3　ダッシュボードを選ぶ</span>
+  <h2>「一目で見るべきもの」に絞り込む</h2>
+  <p class="lead" style="margin-bottom:24px">ダッシュボードは多いほど見られなくなります。数を制限して選ばせるのがコツです。</p>
+  <div class="prompt"><button class="copy">コピー</button>上のレポート案から、<span class="v">【営業部長】</span>が<span class="v">【毎朝1分】</span>で状況をつかむためのダッシュボードを設計します。
+表示するものを最大5つに絞ってください。
+それぞれについて
+・表示する指標
+・おすすめの表示形式（数字だけ／棒グラフ／円グラフ／一覧 など）
+・この指標を見て取る行動
+・入れなかった候補と、外した理由
+を教えてください。</div>
+</section>
+
+<!-- 18 Step4 突っ込み -->
+<section class="slide">
+  <span class="tag p2">STEP 4　突っ込んで磨く</span>
+  <h2>問い返して、本当に必要なものだけ残す</h2>
+  <p class="lead">AIの案は「よさそう」に見えます。次の質問をぶつけて、現場で使えるかを確かめます。</p>
+  <div class="grid g2">
+    <div class="card"><h3>不要なものを削る質問</h3><ul><li>この数字が悪化したら、<b>誰が何をする</b>？</li><li>この項目が<b>なくて困る人</b>はいる？</li><li>似た意味の指標がダブっていない？</li></ul></div>
+    <div class="card"><h3>抜けを見つける質問</h3><ul><li>この案で<b>見落としているリスク</b>は？</li><li>現場担当者の立場だと何が見たい？</li><li>反対の立場から、この案を批判して</li></ul></div>
+    <div class="card"><h3>実現性を確かめる質問</h3><ul><li>今のフォーム項目だけで集計できる？</li><li>入力の手間が増えすぎない？</li></ul></div>
+    <div class="card warn"><h3>最後は実画面で確認</h3><p>Zoho Creatorで本当にその見せ方ができるかは、<b>実際に作って確かめる</b>。AIの機能説明は鵜呑みにしない。</p></div>
+  </div>
+</section>
+
+<!-- 19 NG vs OK -->
+<section class="slide">
+  <span class="tag p2">壁打ちの良い例・悪い例</span>
+  <h2>一問一答で終わらせない</h2>
+  <div class="grid g2" style="margin-top:18px">
+    <div class="card ng"><h3>✕ 一発で答えをもらう</h3>
+      <div class="chat" style="margin-top:12px">
+        <div class="bubble me">受注管理のレポート項目を教えて</div>
+        <div class="bubble ai">一般的には、売上推移、顧客別売上、商品別売上、担当者別実績…などがあります。</div>
+      </div>
+      <p style="margin-top:18px;font-size:24px">→ 一般論で終わり、自社に合うか分からない。そのまま採用しがち。</p>
+    </div>
+    <div class="card ok"><h3>○ 前提を渡し、往復する</h3>
+      <div class="chat" style="margin-top:12px">
+        <div class="bubble me">前提はこう。提案の前に質問して</div>
+        <div class="bubble ai">部長は何を判断するために見ますか？</div>
+        <div class="bubble me">週次会議で遅れ案件に手を打つため</div>
+        <div class="bubble ai">では「ステータス別・滞留日数」の一覧を優先しては？</div>
+      </div>
+      <p style="margin-top:18px;font-size:24px">→ 自分の目的に沿った案になり、選んだ理由も説明できる。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 20 ワーク -->
+<section class="slide">
+  <span class="tag p2">ワーク</span>
+  <h2>AIと壁打ちして、案を持ち寄る</h2>
+  <div class="flow" style="margin-top:21px">
+    <div class="step" style="background:var(--card)"><div class="k">個人 15分</div><div class="t">壁打ち</div><div class="d">STEP 1〜4のプロンプトで<br>AIと対話する</div></div>
+    <div class="arrow">→</div>
+    <div class="step" style="background:var(--card)"><div class="k">個人 5分</div><div class="t">自分で絞る</div><div class="d">レポート上位3つ<br>ダッシュボード上位3つ</div></div>
+    <div class="arrow">→</div>
+    <div class="step" style="background:var(--card)"><div class="k">チーム 15分</div><div class="t">議論・選定</div><div class="d">案を持ち寄り<br>採用する項目を決める</div></div>
+    <div class="arrow">→</div>
+    <div class="step" style="background:var(--card)"><div class="k">操作</div><div class="t">Zohoで作る</div><div class="d">決めたレポート・<br>ダッシュボードを設定</div></div>
+  </div>
+  <div class="card blue" style="margin-top:24px"><h3>持ち寄るもの（1人1枚）</h3>
+    <p>① 選んだレポート・ダッシュボードの項目　② <b>選んだ理由（誰が・いつ・何を判断するか）</b>　③ AIの案から外したものと理由　④ フォームに足りないと気づいた項目</p>
+  </div>
+  <p class="note">時間は目安です。研修全体の進行に合わせて調整してください。</p>
+</section>
+
+<!-- 21 まとめ -->
+<section class="slide">
+  <span class="tag">まとめ</span>
+  <h2>安全に使い、AIに考えを引き出してもらう</h2>
+  <div class="grid g2" style="margin-top:27px">
+    <div class="card"><h3 style="color:var(--brand)">① AIを使う際の注意点</h3><ul>
+      <li>無料版は<b>学習オフ設定</b>を確認してから使う</li>
+      <li>入れるのは<b>項目名・業務説明・架空データ</b>だけ</li>
+      <li>社名・人名・実データ（レコード）は入れない</li>
+      <li>出力は鵜呑みにせず、最後は人が判断する</li></ul></div>
+    <div class="card"><h3 style="color:var(--ink)">② AIとの壁打ちのコツ</h3><ul>
+      <li>前提を渡し、<b>先に質問させる</b></li>
+      <li>「誰が・いつ・何を判断するか」から考える</li>
+      <li>複数案を<b>表で</b>出させ、数を絞らせる</li>
+      <li>突っ込んで削り、理由を説明できるものを残す</li></ul></div>
+  </div>
+  <div class="card warn" style="margin-top:21px;text-align:center"><p style="font-size:31.5px"><b>AIは案を広げる相棒。決めるのは、現場を知っている自分たち。</b></p></div>
+</section>
+</main>
+</div>
+
+<!-- スライド外の操作パーツ（マウスを乗せると表示） -->
+<nav class="deck-controls" aria-label="スライド操作">
+  <button id="prev" aria-label="前のスライド">← 前へ</button>
+  <span id="pg"></span>
+  <button id="next" aria-label="次のスライド">次へ →</button>
+  <button id="fs">全画面</button>
+</nav>
+
+<script>
+/* ===========================================
+   スライド操作（ページ送り・拡大縮小・スワイプ・ホイール）
+   =========================================== */
+class SlidePresentation {
+  constructor(){
+    this.slides = Array.from(document.querySelectorAll('.slide'));
+    this.stage = document.getElementById('deckStage');
+    this.current = 0;
+    this.lockWheel = false;
+    // 表紙・扉以外にページ番号を付ける
+    this.slides.forEach((s,i)=>{
+      if(!s.classList.contains('cover') && !s.classList.contains('divider')) s.setAttribute('data-no',(i+1)+' / '+this.slides.length);
+    });
+    this.setupStageScale();
+    this.setupKeyboardNav();
+    this.setupTouchNav();
+    this.setupWheelNav();
+    document.getElementById('prev').onclick = ()=>this.go(this.current-1);
+    document.getElementById('next').onclick = ()=>this.go(this.current+1);
+    document.getElementById('fs').onclick = ()=>this.toggleFs();
+    const h = parseInt((location.hash||'').slice(1),10);
+    this.go(isNaN(h) ? 0 : h-1);
+  }
+  // 1920×1080のステージを画面に合わせて丸ごと拡大縮小（中身は組み替えない）
+  setupStageScale(){
+    const fit = ()=>{
+      const f = Math.min(window.innerWidth/1920, window.innerHeight/1080);
+      const x = (window.innerWidth - 1920*f)/2, y = (window.innerHeight - 1080*f)/2;
+      this.stage.style.transform = `translate(${x}px, ${y}px) scale(${f})`;
+    };
+    fit(); window.addEventListener('resize', fit);
+  }
+  isEditing(e){ return document.body.classList.contains('editing') || (e && e.target && e.target.isContentEditable); }
+  setupKeyboardNav(){
+    document.addEventListener('keydown', e=>{
+      if(this.isEditing(e)) return;
+      if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(e.key)){ e.preventDefault(); this.go(this.current+1); }
+      else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)){ e.preventDefault(); this.go(this.current-1); }
+      else if(e.key==='Home') this.go(0);
+      else if(e.key==='End') this.go(this.slides.length-1);
+      else if(e.key==='f'||e.key==='F') this.toggleFs();
+    });
+  }
+  setupTouchNav(){
+    let sx=null, sy=null;
+    document.addEventListener('touchstart', e=>{ sx=e.touches[0].clientX; sy=e.touches[0].clientY; }, {passive:true});
+    document.addEventListener('touchend', e=>{
+      if(sx===null || this.isEditing()) return;
+      const dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy;
+      if(Math.abs(dx)>50 && Math.abs(dx)>Math.abs(dy)) this.go(this.current+(dx<0?1:-1));
+      sx=null;
+    });
+  }
+  setupWheelNav(){
+    window.addEventListener('wheel', e=>{
+      if(this.isEditing() || this.lockWheel || Math.abs(e.deltaY)<30) return;
+      this.lockWheel = true; setTimeout(()=>this.lockWheel=false, 700);
+      this.go(this.current + (e.deltaY>0?1:-1));
+    }, {passive:true});
+  }
+  toggleFs(){
+    if(!document.fullscreenElement){ document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); }
+    else { document.exitFullscreen(); }
+  }
+  go(i){
+    this.current = Math.max(0, Math.min(this.slides.length-1, i));
+    this.slides.forEach((s,j)=>{
+      s.classList.toggle('active', j===this.current);
+      s.classList.toggle('visible', j===this.current);
+    });
+    document.getElementById('pg').textContent = (this.current+1)+' / '+this.slides.length;
+    document.getElementById('progress').style.width = ((this.current+1)/this.slides.length*100)+'%';
+    try{ history.replaceState(null,'','#'+(this.current+1)); }catch(e){}
+  }
+}
+
+/* ===========================================
+   チェックリスト（クリックで確認済みにする）
+   =========================================== */
+function setupChecklist(){
+  const items = Array.from(document.querySelectorAll('#checklist li'));
+  const cnt = document.getElementById('cnt');
+  const update = ()=>{ if(cnt) cnt.textContent = items.filter(l=>l.classList.contains('on')).length+' / '+items.length+' 確認済み'; };
+  items.forEach(li=>li.addEventListener('click', ()=>{ if(document.body.classList.contains('editing')) return; li.classList.toggle('on'); update(); }));
+}
+
+/* ===========================================
+   プロンプトのコピーボタン
+   =========================================== */
+function setupCopy(){
+  const fallback = t=>{ const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy');}catch(e){} ta.remove(); };
+  document.querySelectorAll('.copy').forEach(b=>{
+    b.addEventListener('click', e=>{
+      e.stopPropagation();
+      const box = b.parentNode.cloneNode(true); box.querySelector('.copy').remove();
+      const text = box.textContent.replace(/^\s+/,'');
+      const done = ()=>{ b.textContent='コピーしました'; setTimeout(()=>b.textContent='コピー',1500); };
+      if(navigator.clipboard){ navigator.clipboard.writeText(text).then(done, ()=>{ fallback(text); done(); }); }
+      else { fallback(text); done(); }
+    });
+  });
+}
+
+/* ===========================================
+   編集モード
+   左上にカーソルを置く／E キーで切り替え。Ctrl+S で編集後のHTMLを保存
+   =========================================== */
+class InlineEditor {
+  constructor(){
+    this.isActive = false;
+    this.btn = document.getElementById('editToggle');
+    this.targets = 'h1,h2,h3,p,li,td,th,.tag,.step .k,.step .t,.step .d,.bubble,.cover .parts div,.divider .big';
+    const hot = document.querySelector('.edit-hotzone');
+    let hideT = null;
+    const show = ()=>{ clearTimeout(hideT); this.btn.classList.add('show'); };
+    const hide = ()=>{ hideT = setTimeout(()=>{ if(!this.isActive) this.btn.classList.remove('show'); }, 400); };
+    hot.addEventListener('mouseenter', show); hot.addEventListener('mouseleave', hide);
+    this.btn.addEventListener('mouseenter', show); this.btn.addEventListener('mouseleave', hide);
+    hot.addEventListener('click', ()=>this.toggle());
+    this.btn.addEventListener('click', ()=>this.toggle());
+    document.addEventListener('keydown', e=>{
+      if((e.key==='e'||e.key==='E') && !e.target.isContentEditable && !e.ctrlKey && !e.metaKey){ e.preventDefault(); this.toggle(); }
+      if((e.ctrlKey||e.metaKey) && (e.key==='s'||e.key==='S')){ e.preventDefault(); this.save(); }
+      if(e.key==='Escape' && this.isActive) this.toggle();
+    });
+  }
+  toggle(){
+    this.isActive = !this.isActive;
+    document.body.classList.toggle('editing', this.isActive);
+    this.btn.classList.toggle('active', this.isActive);
+    this.btn.textContent = this.isActive ? '✓ 編集を終える' : '✏️ 編集';
+    document.querySelectorAll('.slide.active').forEach(s=>{
+      s.querySelectorAll(this.targets).forEach(el=>{
+        if(el.closest('.prompt')) return;
+        if(this.isActive) el.setAttribute('contenteditable','true'); else el.removeAttribute('contenteditable');
+      });
+    });
+    // 編集中は全スライドの要素を編集対象にする（ページ送りは止まる）
+    if(this.isActive){ document.querySelectorAll('.slide '+this.targets.split(',').join(',.slide ')).forEach(el=>{ if(!el.closest('.prompt')) el.setAttribute('contenteditable','true'); }); }
+    else { document.querySelectorAll('[contenteditable]').forEach(el=>el.removeAttribute('contenteditable')); }
+    toast(this.isActive ? '編集モード：文字をクリックして直せます（Esc で終了、Ctrl+S で保存）' : '編集モードを終了しました');
+  }
+  save(){
+    const wasActive = this.isActive;
+    if(wasActive) this.toggle();
+    const clone = document.documentElement.cloneNode(true);
+    clone.querySelectorAll('.slide').forEach(s=>s.classList.remove('active','visible'));
+    clone.querySelectorAll('#checklist li.on').forEach(li=>li.classList.remove('on'));
+    const st = clone.querySelector('#deckStage'); if(st) st.removeAttribute('style');
+    const blob = new Blob(['<!DOCTYPE html>\n'+clone.outerHTML], {type:'text/html'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = (location.pathname.split('/').pop() || 'slides.html');
+    document.body.appendChild(a); a.click(); a.remove();
+    toast('編集後のHTMLを保存しました（ダウンロードフォルダ）');
+  }
+}
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('show'),2600); }
+
+const deck = new SlidePresentation();
+setupChecklist();
+setupCopy();
+const editor = new InlineEditor();
+</script>
+</body>
+</html>
