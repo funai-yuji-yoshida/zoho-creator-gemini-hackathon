@@ -27,7 +27,7 @@ GeminiとZoho Creatorを組み合わせて、
 
 | 用途 | ファイル |
 |---|---|
-| 参加者手順書 | <a href="01_参加者手順書/Gemセットアップ手順書.docx" download>Gemセットアップ手順書.docx</a><br><a href="01_参加者手順書/参加者向け_Gemini_ZohoCreator_ハッカソン手順書_Ver4.docx" download>参加者向け_Gemini_ZohoCreator_ハッカソン手順書_Ver4.docx</a> |
+| 参加者手順書 | <a href="01_参加者手順書/Gemセットアップ手順書.docx" download>Gemセットアップ手順書.docx</a> |
 | Gem①の指示文 | <a href="02_Gemプロンプト/Gem①_ハッカソン版.md" download>Gem①_ハッカソン版.md</a> |
 | Gem②の指示文 | <a href="02_Gemプロンプト/Gem②_ハッカソン版.md" download>Gem②_ハッカソン版.md</a> |
 | Gem①・Gem②のナレッジ | <a href="03_Gem①ナレッジ/T1_押印申請.ds" download>T1_押印申請.ds</a><br><a href="03_Gem①ナレッジ/T2_稟議申請.ds" download>T2_稟議申請.ds</a> |
@@ -46,7 +46,7 @@ GeminiとZoho Creatorを組み合わせて、
 
 `01_参加者手順書`
 
-にある手順書（`Gemセットアップ手順書.docx` ほか）を最初に確認してください。
+にある `Gemセットアップ手順書.docx` を最初に確認してください。
 
 GeminiのGem（カスタムアシスタント）の作成方法から、
 Zoho CreatorへのDSファイルのインポートまで説明しています。
@@ -282,7 +282,7 @@ zoho-creator-gemini-hackathon
 ├─ ハッカソン配布パッケージ_Ver3_最終版.zip（配布用一式）
 │
 ├─ 01_参加者手順書
-│   └─ Gemセットアップ手順書.docx ほか
+│   └─ Gemセットアップ手順書.docx
 │
 ├─ 02_Gemプロンプト
 │   ├─ Gem①_ハッカソン版.md
